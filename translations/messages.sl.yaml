@@ -179,3 +179,5 @@ update:
     uploads: Premik prilog iz javnega spletnega imenika
     migrate: Migracije podatkovne baze
     cache: Čiščenje predpomnilnika
+date:
+  invalid: Vnesite datum v obliki dan. mesec. leto, na primer 15. 3. 2026.

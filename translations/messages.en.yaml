@@ -70,3 +70,5 @@ update:
     uploads: Move uploads out of the public web directory
     migrate: Run database migrations
     cache: Clear the cache
+date:
+  invalid: Enter a date as day. month. year, for example 15. 3. 2026.
