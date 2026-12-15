@@ -50,6 +50,9 @@ update:
   checkAgain: Check again
   start: Start update
   startFailed: The update could not be started.
+  alreadyRunning: Another update is already running. Wait for it to finish, then check again.
+  connectionLost: The connection to the server ended before the update reported a result. Reload the page in a minute to see which version is installed.
+  confirm: "Install version %version% now? Birokrat is unavailable while the update runs."
   notes: Changes
   progress: Progress
   log: Log
@@ -67,3 +70,5 @@ update:
     uploads: Move uploads out of the public web directory
     migrate: Run database migrations
     cache: Clear the cache
+date:
+  invalid: Enter a date as day. month. year, for example 15. 3. 2026.

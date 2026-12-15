@@ -37,6 +37,9 @@ export default class extends Controller {
         token: String,
         checkFailed: String,
         startFailed: String,
+        alreadyRunning: String,
+        connectionLost: String,
+        confirm: String,
         upToDate: String,
         none: String,
         available: String,
@@ -111,6 +114,10 @@ export default class extends Controller {
             return;
         }
 
+        if (this.confirmValue && !window.confirm(this.confirmValue.replaceAll('__VERSION__', this.targetVersion || ''))) {
+            return;
+        }
+
         this.running = true;
         this.outcome = 'running';
         this.lock(true);
@@ -122,8 +129,15 @@ export default class extends Controller {
 
         try {
             await this.stream();
+            if (this.outcome === 'running') {
+                // The response ended without a final event: the web server or
+                // PHP worker was restarted mid-update, or the connection dropped.
+                this.fail(this.connectionLostValue || this.startFailedValue);
+            }
         } catch (error) {
-            this.fail(error.message || this.startFailedValue);
+            this.fail(this.outcome === 'running' && this.logTarget.textContent !== ''
+                ? (this.connectionLostValue || this.startFailedValue)
+                : (error.message || this.startFailedValue));
         } finally {
             this.running = false;
             this.lock(false);
@@ -177,6 +191,7 @@ export default class extends Controller {
         this.notesTarget.innerHTML = data.notesHtml || '';
 
         const available = Boolean(data.updateAvailable);
+        this.targetVersion = data.latestVersion || '';
         this.canStart = available && Boolean(data.canUpdate);
         this.discardWarningTarget.hidden = !available;
         this.targetWarningTarget.hidden = !(available && data.prerelease);
@@ -345,6 +360,10 @@ export default class extends Controller {
             },
             body: new URLSearchParams({ token: this.tokenValue }),
         });
+
+        if (response.status === 409) {
+            throw new Error(this.alreadyRunningValue || this.startFailedValue);
+        }
 
         if (!response.ok) {
             throw new Error(this.startFailedValue);

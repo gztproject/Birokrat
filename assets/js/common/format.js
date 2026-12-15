@@ -53,14 +53,18 @@ export function slDateToIso(value) {
         return raw;
     }
 
-    const slovenian = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/.exec(raw);
+    // d. m. llll, also d. m. ll, d. m. (current year) and / as separator.
+    const slovenian = /^(\d{1,2})\s*[./]\s*(\d{1,2})(?:\s*[./]\s*(\d{4}|\d{2})?)?\s*$/.exec(raw);
     if (!slovenian) {
         return '';
     }
 
     const day = Number(slovenian[1]);
     const month = Number(slovenian[2]);
-    const year = Number(slovenian[3]);
+    let year = slovenian[3] === undefined ? new Date().getFullYear() : Number(slovenian[3]);
+    if (slovenian[3] !== undefined && slovenian[3].length === 2) {
+        year += 2000;
+    }
     const date = new Date(year, month - 1, day);
     if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
         return '';

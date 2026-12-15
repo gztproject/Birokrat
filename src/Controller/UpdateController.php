@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -49,7 +50,7 @@ class UpdateController extends AbstractController
     }
 
     #[Route(path: '/admin/update', methods: ['POST'], name: 'admin_update_run')]
-    public function run(Request $request, ReleaseChecker $checker, UpdatePolicy $policy): StreamedResponse
+    public function run(Request $request, ReleaseChecker $checker, UpdatePolicy $policy, LockFactory $locks): Response
     {
         $this->assertCsrf($request);
 
@@ -60,59 +61,22 @@ class UpdateController extends AbstractController
         $status = $checker->status(false);
         $version = $policy->versionToInstall($status);
         $currentVersion = $status->currentVersion;
+
+        // A second click, a second tab or a second administrator must not start
+        // another Update.sh while one is checking out and installing.
+        $lock = $locks->createLock('admin-update', null);
+        if (!$lock->acquire()) {
+            return $this->json(['error' => 'running'], Response::HTTP_CONFLICT);
+        }
+
         $process = $this->createUpdateProcess($version);
 
-        $response = new StreamedResponse(function () use ($process, $version, $currentVersion): void {
-            $this->prepareStream();
-
-            $emit = function (array $payload): void {
-                $this->emitStreamEvent($payload);
-            };
-
-            $emit([
-                'type' => 'meta',
-                'currentVersion' => $currentVersion,
-                'targetVersion' => $version,
-            ]);
-
-            $buffers = [
-                Process::OUT => '',
-                Process::ERR => '',
-            ];
-
-            $process->run(function (string $type, string $chunk) use (&$buffers, $emit): void {
-                $buffers[$type] .= $chunk;
-
-                while (($position = strpos($buffers[$type], "\n")) !== false) {
-                    $line = rtrim(substr($buffers[$type], 0, $position), "\r");
-                    $buffers[$type] = substr($buffers[$type], $position + 1);
-                    $this->streamProcessLine($line, $type, $emit);
-                }
-            });
-
-            foreach ($buffers as $type => $buffer) {
-                $line = trim($buffer);
-                if ($line !== '') {
-                    $this->streamProcessLine($line, $type, $emit);
-                }
+        $response = new StreamedResponse(function () use ($process, $version, $currentVersion, $lock): void {
+            try {
+                $this->runAndStream($process, $version, $currentVersion);
+            } finally {
+                $lock->release();
             }
-
-            if ($process->isSuccessful()) {
-                $emit([
-                    'type' => 'complete',
-                    'progress' => 100,
-                    'step' => 'done',
-                    'message' => 'Update completed.',
-                ]);
-
-                return;
-            }
-
-            $emit([
-                'type' => 'failed',
-                'progress' => 100,
-                'message' => sprintf('Update failed with exit code %s.', $process->getExitCode() ?? 'unknown'),
-            ]);
         });
 
         $response->headers->set('Content-Type', 'application/x-ndjson; charset=utf-8');
@@ -120,6 +84,60 @@ class UpdateController extends AbstractController
         $response->headers->set('X-Accel-Buffering', 'no');
 
         return $response;
+    }
+
+    private function runAndStream(Process $process, string $version, string $currentVersion): void
+    {
+        $this->prepareStream();
+
+        $emit = function (array $payload): void {
+            $this->emitStreamEvent($payload);
+        };
+
+        $emit([
+            'type' => 'meta',
+            'currentVersion' => $currentVersion,
+            'targetVersion' => $version,
+        ]);
+
+        $buffers = [
+            Process::OUT => '',
+            Process::ERR => '',
+        ];
+
+        $process->run(function (string $type, string $chunk) use (&$buffers, $emit): void {
+            $buffers[$type] .= $chunk;
+
+            while (($position = strpos($buffers[$type], "\n")) !== false) {
+                $line = rtrim(substr($buffers[$type], 0, $position), "\r");
+                $buffers[$type] = substr($buffers[$type], $position + 1);
+                $this->streamProcessLine($line, $type, $emit);
+            }
+        });
+
+        foreach ($buffers as $type => $buffer) {
+            $line = trim($buffer);
+            if ($line !== '') {
+                $this->streamProcessLine($line, $type, $emit);
+            }
+        }
+
+        if ($process->isSuccessful()) {
+            $emit([
+                'type' => 'complete',
+                'progress' => 100,
+                'step' => 'done',
+                'message' => 'Update completed.',
+            ]);
+
+            return;
+        }
+
+        $emit([
+            'type' => 'failed',
+            'progress' => 100,
+            'message' => sprintf('Update failed with exit code %s.', $process->getExitCode() ?? 'unknown'),
+        ]);
     }
 
     private function assertCsrf(Request $request): void
