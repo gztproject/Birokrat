@@ -159,6 +159,9 @@ update:
   checkAgain: Preveri znova
   start: Začni posodobitev
   startFailed: Posodobitve ni bilo mogoče začeti.
+  alreadyRunning: Druga posodobitev že teče. Počakajte, da se konča, in nato preverite znova.
+  connectionLost: Povezava s strežnikom se je prekinila, preden je posodobitev sporočila rezultat. Čez minuto znova naložite stran in preverite, katera različica je nameščena.
+  confirm: "Namestim različico %version% zdaj? Med posodobitvijo Birokrat ni na voljo."
   notes: Spremembe
   progress: Napredek
   log: Dnevnik
