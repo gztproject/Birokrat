@@ -34,6 +34,7 @@ class MigratePublicUploadsCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $moved = 0;
+        $kept = [];
 
         foreach (self::DIRS as $dir) {
             $from = $this->projectDir.'/public/uploads/'.$dir;
@@ -58,6 +59,8 @@ class MigratePublicUploadsCommand extends Command
                 }
                 $destination = $to.'/'.$name;
                 if (is_file($destination)) {
+                    // Never overwrite a private file; leave the public copy for an operator.
+                    $kept[] = $source;
                     continue;
                 }
                 if (!rename($source, $destination)) {
@@ -77,6 +80,13 @@ class MigratePublicUploadsCommand extends Command
             $io->success(sprintf('Moved %d uploaded file(s) out of public/uploads.', $moved));
         } else {
             $io->writeln('No legacy public uploads to move.');
+        }
+
+        if ($kept !== []) {
+            $io->warning(array_merge(
+                [sprintf('%d file(s) were left in public/uploads because a file with the same name already exists in uploads/. Compare and remove them by hand:', count($kept))],
+                $kept,
+            ));
         }
 
         return Command::SUCCESS;

@@ -44,4 +44,29 @@ class MigratePublicUploadsCommandTest extends TestCase
         @rmdir($root.'/public');
         @rmdir($root);
     }
+
+    public function testCommandKeepsPrivateFileAndReportsTheLeftoverPublicCopy(): void
+    {
+        $root = sys_get_temp_dir().'/birokrat-cmd-upload-'.bin2hex(random_bytes(4));
+        mkdir($root.'/public/uploads/signatures', 0775, true);
+        mkdir($root.'/uploads/signatures', 0775, true);
+        file_put_contents($root.'/public/uploads/signatures/sig.png', 'old');
+        file_put_contents($root.'/uploads/signatures/sig.png', 'current');
+
+        $tester = new CommandTester(new MigratePublicUploadsCommand($root));
+        self::assertSame(0, $tester->execute([]));
+
+        self::assertSame('current', file_get_contents($root.'/uploads/signatures/sig.png'));
+        self::assertFileExists($root.'/public/uploads/signatures/sig.png');
+        self::assertStringContainsString('1 file(s) were', $tester->getDisplay());
+
+        unlink($root.'/public/uploads/signatures/sig.png');
+        unlink($root.'/uploads/signatures/sig.png');
+        @rmdir($root.'/public/uploads/signatures');
+        @rmdir($root.'/public/uploads');
+        @rmdir($root.'/public');
+        @rmdir($root.'/uploads/signatures');
+        @rmdir($root.'/uploads');
+        @rmdir($root);
+    }
 }
