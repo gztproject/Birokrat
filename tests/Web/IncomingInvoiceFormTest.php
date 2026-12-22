@@ -2,6 +2,7 @@
 
 namespace App\Tests\Web;
 
+use App\Entity\IncomingInvoice\CreateIncomingInvoiceCommand;
 use App\Entity\IncomingInvoice\IncomingInvoice;
 use App\Tests\Support\SmokeFixtures;
 use Doctrine\DBAL\Exception as DbalException;
@@ -59,6 +60,45 @@ class IncomingInvoiceFormTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertFieldHasError($crawler, 'incoming_invoice_dueDate');
         $this->assertNull($this->em()->getRepository(IncomingInvoice::class)->findOneBy(['number' => $number]));
+    }
+
+    /**
+     * A copy is always saved as received and unpaid. Its form must show the due date and must
+     * not offer "paid on receipt", which would be ignored.
+     */
+    public function testCopyFormShowsTheDueDateAndDoesNotOfferPaidOnReceipt(): void
+    {
+        $command = new CreateIncomingInvoiceCommand();
+        $command->issuer = $this->fixtures['partner'];
+        $command->recepient = $this->fixtures['organization'];
+        $command->number = 'IN-'.random_int(100000, 999999);
+        $command->dateOfIssue = new \DateTime('2031-05-06');
+        $command->dueDate = new \DateTime('2031-05-21');
+        $command->price = 12.5;
+        $original = $this->fixtures['user']->createIncomingInvoice($command);
+        $this->em()->persist($original);
+        $this->em()->flush();
+
+        $crawler = $this->client->request('GET', '/dashboard/incomingInvoice/'.$original->getId().'/clone');
+
+        $this->assertResponseIsSuccessful();
+        $form = $crawler->filter('form[name="incoming_invoice"]');
+        $this->assertSame('false', $form->attr('data-incoming-form-preset-value'));
+        $this->assertCount(0, $form->filter('[name="incoming_invoice[paidOnSpot]"]'));
+        $this->assertCount(0, $form->filter('[name="incoming_invoice[paymentMethod]"]'));
+        $this->assertCount(0, $form->filter('[name="incoming_invoice[bankCost]"]'));
+        $this->assertSame('2031-05-21', $form->filter('[name="incoming_invoice[dueDate]"]')->attr('value'));
+    }
+
+    public function testNewFormStartsAsPaidOnReceipt(): void
+    {
+        $crawler = $this->client->request('GET', '/dashboard/incomingInvoice/new');
+
+        $this->assertResponseIsSuccessful();
+        $form = $crawler->filter('form[name="incoming_invoice"]');
+        $this->assertSame('true', $form->attr('data-incoming-form-preset-value'));
+        $this->assertCount(1, $form->filter('[name="incoming_invoice[paidOnSpot]"]'));
+        $this->assertCount(1, $form->filter('[name="incoming_invoice[paymentMethod]"]'));
     }
 
     private function submit(string $number, bool $paidOnSpot): Crawler

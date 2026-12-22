@@ -12,10 +12,17 @@
 {% endmacro %}
 {% import _self as rows %}
 
-{# A fresh form starts as "paid on the spot"; a submitted one keeps what was sent. #}
+{#
+    paid_on_receipt (default true): offer "paid on receipt" with its payment method and bank cost.
+    The copy form passes false: a copy is always saved as received and unpaid, so it shows the
+    due date instead of controls that would be ignored.
+    A fresh form that offers it starts as "paid on receipt"; a submitted one keeps what was sent.
+#}
+{# Not |default(true): that filter would turn an explicit false back into true. #}
+{% set paid_on_receipt = paid_on_receipt is defined ? paid_on_receipt : true %}
 {{ form_start(form, {attr: {
     'data-controller': 'incoming-form',
-    'data-incoming-form-preset-value': form.vars.submitted ? 'false' : 'true',
+    'data-incoming-form-preset-value': paid_on_receipt and not form.vars.submitted ? 'true' : 'false',
 }}) }}
     {{ form_errors(form) }}
     <div id="IncomingInvoiceFormContainer">
@@ -46,14 +53,20 @@
         </div>
 
         <div class="row align-items-end">
-            <div class="col-md-3 mb-3">
-                {{ form_widget(form.paidOnSpot, {attr: {
-                    'data-incoming-form-target': 'paidOnSpot',
-                    'data-action': 'change->incoming-form#togglePaidOnSpot',
-                }}) }}
-                {{ form_errors(form.paidOnSpot) }}
-            </div>
-            {{ form_row(form.paymentMethod, {row_attr: {class: 'col-md-3 mb-3', 'data-incoming-form-target': 'paymentMethod'}}) }}
+            {% if paid_on_receipt %}
+                <div class="col-md-3 mb-3">
+                    {{ form_widget(form.paidOnSpot, {attr: {
+                        'data-incoming-form-target': 'paidOnSpot',
+                        'data-action': 'change->incoming-form#togglePaidOnSpot',
+                    }}) }}
+                    {{ form_errors(form.paidOnSpot) }}
+                </div>
+                {{ form_row(form.paymentMethod, {row_attr: {class: 'col-md-3 mb-3', 'data-incoming-form-target': 'paymentMethod'}}) }}
+            {% else %}
+                {% do form.paidOnSpot.setRendered %}
+                {% do form.paymentMethod.setRendered %}
+                {% do form.bankCost.setRendered %}
+            {% endif %}
             <div class="col-md-3 mb-3" data-incoming-form-target="dueInDaysWrap">
                 <label class="form-label" for="incoming_invoice_dueInDays">{{ 'label.dueInDays'|trans }}</label>
                 <div class="input-group">
@@ -65,14 +78,16 @@
                 'data-incoming-form-target': 'dueDate',
                 'data-action': 'change->incoming-form#onDueDateChange',
             }}) }}
-            <div class="col-md-3 mb-3">
-                {{ form_label(form.bankCost) }}
-                <div class="input-group">
-                    {{ form_widget(form.bankCost) }}
-                    <span class="input-group-text">€</span>
+            {% if paid_on_receipt %}
+                <div class="col-md-3 mb-3">
+                    {{ form_label(form.bankCost) }}
+                    <div class="input-group">
+                        {{ form_widget(form.bankCost) }}
+                        <span class="input-group-text">€</span>
+                    </div>
+                    {{ form_errors(form.bankCost) }}
                 </div>
-                {{ form_errors(form.bankCost) }}
-            </div>
+            {% endif %}
         </div>
 
         <fieldset class="mb-3" data-controller="collection" data-collection-min-rows-value="0">
