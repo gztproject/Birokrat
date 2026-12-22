@@ -128,6 +128,11 @@ export function openActionModal(modal, button, action, { focus } = {}) {
     button.disabled = false;
     button.onclick = async (event) => {
         event.preventDefault();
+        // A field the browser already holds invalid (a mistyped date keeps the last valid
+        // value underneath) must stop the action, not be passed over.
+        if ([...modal.querySelectorAll('form')].some((form) => !form.reportValidity())) {
+            return;
+        }
         clearModalError(modal);
         button.disabled = true;
         try {
