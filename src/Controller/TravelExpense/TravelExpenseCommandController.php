@@ -25,13 +25,15 @@ use Doctrine\Common\Collections\ArrayCollection;
 use App\Entity\LunchExpense\LunchExpense;
 use App\Entity\LunchExpense\CreateLunchExpenseCommand;
 use App\Repository\Transaction\TransactionRepository;
+use App\Entity\Settings\MissingOrganizationSettingsException;
+use App\Service\Organization\MissingOrganizationSettingsNotice;
 use App\Entity\Transaction\UpdateTransactionCommand;
 use App\Security\OrganizationMemberVoter;
 
 class TravelExpenseCommandController extends AbstractController
 {    
 	#[Route(path: "/dashboard/travelExpense/new", methods: ["GET", "POST"], name: "travelExpense_new")]
-    public function new(Request $request, TravelExpenseRepository $travelExpenses, LunchExpenseRepository $lunchExpenses, LoggerInterface $logger, ManagerRegistry $doctrine): Response
+    public function new(Request $request, TravelExpenseRepository $travelExpenses, LunchExpenseRepository $lunchExpenses, LoggerInterface $logger, ManagerRegistry $doctrine, MissingOrganizationSettingsNotice $settingsNotice): Response
     {
     	$c = new CreateTravelExpenseCommand();
     	$c->employee = $this->getUser();
@@ -40,6 +42,7 @@ class TravelExpenseCommandController extends AbstractController
     		->add('saveAndCreateNew', SubmitType::class);
     	
     	$form->handleRequest($request);
+    	$missingSettings = null;
     	
     	if ($form->isSubmitted() && $form->isValid()) {
     		$this->denyAccessUnlessGranted(OrganizationMemberVoter::MEMBER, $c->organization);
@@ -48,37 +51,49 @@ class TravelExpenseCommandController extends AbstractController
     			$c->employee = $this->getUser();
     		}
     		
-    		$te = $this->getUser()->createTravelExpense($c);  
-    		
-    		$em = $doctrine->getManager();
-    		
-    		foreach($c->travelStopCommands as $tsc)
-    		{
-    			$ts = $te->createTravelStop($tsc);
-    			$em->persist($ts);
+    		try {
+    			$te = $this->getUser()->createTravelExpense($c);
+
+    			$em = $doctrine->getManager();
+
+    			// Nothing is handed to Doctrine until every booking has been built,
+    			// so a missing organization setting leaves no half-saved expense behind.
+    			$stops = [];
+    			foreach($c->travelStopCommands as $tsc)
+    			{
+    				$stops[] = $te->createTravelStop($tsc);
+    			}
+
+    			$transaction = $te->setNew($this->getUser());
+
+    			$lunchExpense = $this->createAutomaticLunchExpense($te, $lunchExpenses, $logger);
+    			if($lunchExpense !== null)
+    				$lunchTransaction = $lunchExpense->setNew($this->getUser());
+
+    			foreach($stops as $ts)
+    			{
+    				$em->persist($ts);
+    			}
+    			$em->persist($te);
+    			$em->persist($transaction);
+    			if($lunchExpense !== null)
+    			{
+    				$em->persist($lunchTransaction);
+    				$em->persist($lunchExpense);
+    			}
+
+    			$em->flush();
+
+    			return $this->redirectToRoute('travelExpense_index');
+    		} catch (MissingOrganizationSettingsException $e) {
+    			// Show the form again, as entered, with what the organization lacks.
+    			$missingSettings = $settingsNotice->view($e);
     		}
-    		
-    		$transaction = $te->setNew($this->getUser());
-    		
-    		$lunchExpense = $this->createAutomaticLunchExpense($te, $lunchExpenses, $logger);
-    		if($lunchExpense !== null)
-    			$lunchTransaction = $lunchExpense->setNew($this->getUser());
-    		
-    		$em->persist($te);
-    		$em->persist($transaction);
-    		if($lunchExpense !== null)
-    		{
-    			$em->persist($lunchTransaction);
-    			$em->persist($lunchExpense);
-    		}
-    		
-    		$em->flush();
-    		    		
-    		return $this->redirectToRoute('travelExpense_index');
     	}
     	
     	return $this->render('dashboard/travelExpense/new.html.twig', [
     			'form' => $form->createView(),
+    			'missing_settings' => $missingSettings,
     	]);
     }   
     
@@ -138,7 +153,7 @@ class TravelExpenseCommandController extends AbstractController
     
     #[Route(path: "/dashboard/travelExpense/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}/clone", methods: ["GET", "POST"], name: "travelExpense_clone")]
     public function clone(Request $request, TravelExpense $te, TravelExpenseRepository $travelExpenses, LunchExpenseRepository $lunchExpenses, 
-        LoggerInterface $logger, ManagerRegistry $doctrine): Response
+        LoggerInterface $logger, ManagerRegistry $doctrine, MissingOrganizationSettingsNotice $settingsNotice): Response
     {
     	$this->denyAccessUnlessGranted(OrganizationMemberVoter::MEMBER, $te);
 
@@ -158,39 +173,45 @@ class TravelExpenseCommandController extends AbstractController
     		->add('saveAndCreateNew', SubmitType::class);
     	
     	$form->handleRequest($request);
+    	$missingSettings = null;
     	
     	if ($form->isSubmitted() && $form->isValid()) {
-    		$clone->update($updateTECommand, $this->getUser(), $logger);
-    		$em = $doctrine->getManager();
-    		
-    		foreach($clone->getTravelStops() as $ts)
-    		{
-    			$logger->debug("Persisting Cloned TravelStop ".$ts.". ");
-    			$em->persist($ts);
+    		try {
+    			$clone->update($updateTECommand, $this->getUser(), $logger);
+    			$em = $doctrine->getManager();
+
+    			// As in new(): build every booking first, persist afterwards.
+    			$transaction = $clone->setNew($this->getUser());
+
+    			$lunchExpense = $this->createAutomaticLunchExpense($clone, $lunchExpenses, $logger);
+    			if($lunchExpense !== null)
+    				$lunchTransaction = $lunchExpense->setNew($this->getUser());
+
+    			foreach($clone->getTravelStops() as $ts)
+    			{
+    				$logger->debug("Persisting Cloned TravelStop ".$ts.". ");
+    				$em->persist($ts);
+    			}
+    			$em->persist($clone);
+    			$logger->debug("Persisting Cloned TravelExpense ".$clone.". ");
+    			$em->persist($transaction);
+    			if($lunchExpense !== null)
+    			{
+    				$em->persist($lunchTransaction);
+    				$em->persist($lunchExpense);
+    			}
+    			$em->flush();
+
+    			return $this->redirectToRoute('travelExpense_show', array('id'=> $clone->getId()));
+    		} catch (MissingOrganizationSettingsException $e) {
+    			$missingSettings = $settingsNotice->view($e);
     		}
-    		    		
-    		$transaction = $clone->setNew($this->getUser());
-    		
-    		$lunchExpense = $this->createAutomaticLunchExpense($clone, $lunchExpenses, $logger);
-    		if($lunchExpense !== null)
-    			$lunchTransaction = $lunchExpense->setNew($this->getUser());
-    		
-    		$em->persist($clone);
-    		$logger->debug("Persisting Cloned TravelExpense ".$clone.". ");
-    		$em->persist($transaction);
-    		if($lunchExpense !== null)
-    		{
-    			$em->persist($lunchTransaction);
-    			$em->persist($lunchExpense);
-    		}
-    		$em->flush();
-    		
-    		return $this->redirectToRoute('travelExpense_show', array('id'=> $clone->getId()));
     	}
     	
     	return $this->render('dashboard/travelExpense/edit.html.twig', [
     			'travelExpense' => $clone,
     			'form' => $form->createView(),
+    			'missing_settings' => $missingSettings,
     	]);
     }
     
@@ -257,7 +278,7 @@ class TravelExpenseCommandController extends AbstractController
     	$date = $te->getDate();
     	$settings = $organization->getOrganizationSettings();
     	
-    	if(!$settings->getAutoCreateLunch())
+    	if(!$settings?->getAutoCreateLunch())
     	{
     		$logger->debug("Auto generating lunch transaction is off for ".$organization.". Moving on.");
     		return null;
@@ -267,6 +288,9 @@ class TravelExpenseCommandController extends AbstractController
     	$logger->debug("Found ".$existing." existing LunchExpenses for ".$organization." on ".$date->format('Y-m-d'));
     	if($existing > 0)
     		return null;
+    	
+    	if($settings->getLunchValue() === null)
+    		throw MissingOrganizationSettingsException::lunchValue($organization);
     	
     	$clec = new CreateLunchExpenseCommand();
     	$clec->date = $date;

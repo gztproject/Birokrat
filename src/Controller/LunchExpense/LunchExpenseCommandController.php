@@ -16,18 +16,20 @@ use App\Entity\LunchExpense\CreateLunchExpenseBundleCommand;
 use App\Form\LunchExpense\LunchExpenseType;
 use Doctrine\Common\Collections\ArrayCollection;
 use App\Security\OrganizationMemberVoter;
+use App\Entity\Settings\MissingOrganizationSettingsException;
+use App\Service\Organization\MissingOrganizationSettingsNotice;
 
 class LunchExpenseCommandController extends AbstractController
 {    
 	#[Route(path: "/dashboard/lunchExpense/new", methods: ["GET", "POST"], name: "lunchExpense_new")]
-    public function new(Request $request, ManagerRegistry $doctrine): Response
+    public function new(Request $request, ManagerRegistry $doctrine, MissingOrganizationSettingsNotice $settingsNotice): Response
     {
     	$c = new CreateLunchExpenseCommand();
     	$c->date = new \DateTime();
     	$organization = $this->getUser()?->getOrganizations()->first();
     	if ($organization) {
     		$c->organization = $organization;
-    		$c->sum = $organization->getOrganizationSettings()->getLunchValue();
+    		$c->sum = $organization->getOrganizationSettings()?->getLunchValue();
     	}
 
     	$form = $this->createForm(LunchExpenseType::class, $c, [
@@ -36,22 +38,29 @@ class LunchExpenseCommandController extends AbstractController
     	->add('saveAndCreateNew', SubmitType::class);
 
     	$form->handleRequest($request);
+    	$missingSettings = null;
     	   	
     	if ($form->isSubmitted() && $form->isValid()) {
     		$this->denyAccessUnlessGranted(OrganizationMemberVoter::MEMBER, $c->organization);
-    		$te = $this->getUser()->createLunchExpense($c);
-    		$transaction = $te->setNew($this->getUser());
+    		try {
+    			$te = $this->getUser()->createLunchExpense($c);
+    			$transaction = $te->setNew($this->getUser());
 
-    		$em = $doctrine->getManager();
-    		$em->persist($te);
-    		$em->persist($transaction);
-    		$em->flush();
-    		    		
-    		return $this->redirectToRoute('lunchExpense_index');
+    			$em = $doctrine->getManager();
+    			$em->persist($te);
+    			$em->persist($transaction);
+    			$em->flush();
+
+    			return $this->redirectToRoute('lunchExpense_index');
+    		} catch (MissingOrganizationSettingsException $e) {
+    			// Nothing was saved: show the form again, as entered, with what the organization lacks.
+    			$missingSettings = $settingsNotice->view($e);
+    		}
     	}
     	
     	return $this->render('dashboard/lunchExpense/new.html.twig', [
     			'form' => $form->createView(),
+    			'missing_settings' => $missingSettings,
     	]);
     }   
        

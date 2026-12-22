@@ -15,6 +15,7 @@ use App\Entity\Transaction\CreateTransactionCommand;
 use App\Entity\Transaction\iTransactionDocument;
 use App\Entity\TravelExpense\Enumerators\States;
 use App\Formatting\SlovenianFormat;
+use App\Entity\Settings\MissingOrganizationSettingsException;
 
 #[ORM\Entity(repositoryClass: \App\Repository\TravelExpense\TravelExpenseRepository::class)]
 class TravelExpense extends AggregateBase implements iTransactionDocument
@@ -64,9 +65,9 @@ class TravelExpense extends AggregateBase implements iTransactionDocument
         $this->date = $c->date;
         $this->organization = $c->organization;
         $this->employee = $c->employee;
-        $rate = $this->organization->getOrganizationSettings()->getTravelExpenseRate();
+        $rate = $this->organization->getOrganizationSettings()?->getTravelExpenseRate();
         if($rate == null)
-        	throw new \Exception("Please set default travel expense rate for your organization.");
+        	throw MissingOrganizationSettingsException::travelRate($this->organization);
         $this->rate = $c->rate ?: $rate;
         $this->reason = $c->reason ?? '';
         $this->advance = $c->advance ?? 0;
@@ -82,10 +83,10 @@ class TravelExpense extends AggregateBase implements iTransactionDocument
     	
     	$c = new CreateTransactionCommand();
     	$c->date = $this->date;
-    	$cc = $this->organization->getOrganizationSettings()->getIncurredTravelExpenseCredit();
-    	$dc = $this->organization->getOrganizationSettings()->getIncurredTravelExpenseDebit();
+    	$cc = $this->organization->getOrganizationSettings()?->getIncurredTravelExpenseCredit();
+    	$dc = $this->organization->getOrganizationSettings()?->getIncurredTravelExpenseDebit();
     	if($cc == null || $dc == null)
-    		throw new \Exception("Please set konto preferences for this organization before issuing invoices.");
+    		throw MissingOrganizationSettingsException::kontos($this->organization);
     	$c->creditKonto = $cc;
     	$c->debitKonto = $dc;
     	$c->organization = $this->organization;

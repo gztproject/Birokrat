@@ -16,6 +16,7 @@ use App\Entity\Transaction\CreateTransactionCommand;
 use App\Formatting\SlovenianFormat;
 use App\Entity\Transaction\AllocationPlanner;
 use App\Entity\Transaction\TransactionRole;
+use App\Entity\Settings\MissingOrganizationSettingsException;
 
 #[ORM\Entity(repositoryClass: \App\Repository\IncomingInvoice\IncomingInvoiceRepository::class)]
 class IncomingInvoice extends AggregateBase implements iTransactionDocument {
@@ -138,10 +139,10 @@ class IncomingInvoice extends AggregateBase implements iTransactionDocument {
 		$this->setState ( States::received );
 		parent::updateBase ( $user );
 
-		$dc = $cdc != null ? $cdc : $this->recepient->getOrganizationSettings ()->getReceivedIncomingInvoiceDebit ();
-		$cc = $this->getIssuer ()->getAddress ()->getPost ()->getCountry () == $this->getRecepient ()->getAddress ()->getPost ()->getCountry () ? $this->recepient->getOrganizationSettings ()->getReceivedHomeIncomingInvoiceCredit () : $this->recepient->getOrganizationSettings ()->getReceivedForeignIncomingInvoiceCredit ();
+		$dc = $cdc != null ? $cdc : $this->recepient->getOrganizationSettings ()?->getReceivedIncomingInvoiceDebit ();
+		$cc = $this->getIssuer ()->getAddress ()->getPost ()->getCountry () == $this->getRecepient ()->getAddress ()->getPost ()->getCountry () ? $this->recepient->getOrganizationSettings ()?->getReceivedHomeIncomingInvoiceCredit () : $this->recepient->getOrganizationSettings ()?->getReceivedForeignIncomingInvoiceCredit ();
 		if ($cc == null || $dc == null)
-			throw new \LogicException ( "Please set konto preferences for this organization before issuing invoices." );
+			throw MissingOrganizationSettingsException::kontos($this->recepient);
 		if ($this->price === null)
 			throw new \InvalidArgumentException ( "No price is set." );
 
@@ -158,20 +159,20 @@ class IncomingInvoice extends AggregateBase implements iTransactionDocument {
 		$this->setState ( States::received );
 		parent::updateBase ( $user );
 
-		$dc = $cdc != null ? $cdc : $this->recepient->getOrganizationSettings ()->getReceivedIncomingInvoiceDebit ();
+		$dc = $cdc != null ? $cdc : $this->recepient->getOrganizationSettings ()?->getReceivedIncomingInvoiceDebit ();
 		$cc = null;
 		switch ($mode) {
 			case PaymentMethods::cash :
-				$cc = $this->recepient->getOrganizationSettings ()->getPaidCashIncomingInvoiceCredit ();
+				$cc = $this->recepient->getOrganizationSettings ()?->getPaidCashIncomingInvoiceCredit ();
 				break;
 			case PaymentMethods::transaction :
-				$cc = $this->recepient->getOrganizationSettings ()->getPaidTransactionIncomingInvoiceCredit ();
+				$cc = $this->recepient->getOrganizationSettings ()?->getPaidTransactionIncomingInvoiceCredit ();
 				break;
 			default :
 				throw new \InvalidArgumentException ( "Unknown mode of payment." );
 		}
 		if ($cc == null || $dc == null)
-			throw new \LogicException ( "Please set konto preferences for this organization before issuing invoices." );
+			throw MissingOrganizationSettingsException::kontos($this->recepient);
 		if ($this->price === null)
 			throw new \InvalidArgumentException ( "No price is set." );
 
@@ -228,22 +229,22 @@ class IncomingInvoice extends AggregateBase implements iTransactionDocument {
 		$c = new CreateTransactionCommand ();
 		$c->date = $this->datePaid;
 		$c->organization = $this->recepient;
-		// $dc = $this->recepient->getOrganizationSettings ()->getPaidIncomingInvoiceDebit ();
-		$dc = ($this->getIssuer ()->getAddress ()->getPost ()->getCountry () == $this->getRecepient ()->getAddress ()->getPost ()->getCountry ()) ? $this->recepient->getOrganizationSettings ()->getReceivedHomeIncomingInvoiceCredit () : $this->recepient->getOrganizationSettings ()->getReceivedForeignIncomingInvoiceCredit ();
+		// $dc = $this->recepient->getOrganizationSettings ()?->getPaidIncomingInvoiceDebit ();
+		$dc = ($this->getIssuer ()->getAddress ()->getPost ()->getCountry () == $this->getRecepient ()->getAddress ()->getPost ()->getCountry ()) ? $this->recepient->getOrganizationSettings ()?->getReceivedHomeIncomingInvoiceCredit () : $this->recepient->getOrganizationSettings ()?->getReceivedForeignIncomingInvoiceCredit ();
 
 		$cc = null;
 		switch ($mode) {
 			case PaymentMethods::cash :
-				$cc = $this->recepient->getOrganizationSettings ()->getPaidCashIncomingInvoiceCredit ();
+				$cc = $this->recepient->getOrganizationSettings ()?->getPaidCashIncomingInvoiceCredit ();
 				break;
 			case PaymentMethods::transaction :
-				$cc = $this->recepient->getOrganizationSettings ()->getPaidTransactionIncomingInvoiceCredit ();
+				$cc = $this->recepient->getOrganizationSettings ()?->getPaidTransactionIncomingInvoiceCredit ();
 				break;
 			default :
 				throw new \InvalidArgumentException ( "Unknown mode of payment." );
 		}
 		if ($cc == null || $dc == null)
-			throw new \LogicException ( "Please set konto preferences for this organization before boking incoming invoices." );
+			throw MissingOrganizationSettingsException::kontos($this->recepient);
 		$c->creditKonto = $cc;
 		$c->debitKonto = $dc;
 		$c->sum = $this->price;

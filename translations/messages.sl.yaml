@@ -252,6 +252,10 @@ lunchExpense:
 organization:
   deleted_successfully: "Organizacija je izbrisana."
   updated_successfully: "Organizacija je shranjena."
+  settings_missing:
+    kontos: "Organizacija %organization% nima nastavljenih kontov za to knjiženje. Izberite jih v nastavitvah organizacije, nato poskusite znova."
+    travel_rate: "Organizacija %organization% nima nastavljene kilometrine. Vnesite jo v nastavitvah organizacije, nato poskusite znova."
+    lunch_value: "Organizacija %organization% samodejno ustvarja malice, nima pa nastavljene vrednosti malice. Vnesite jo v nastavitvah organizacije ali izklopite samodejno ustvarjanje malic."
 
 partner:
   deleted_successfully: "Partner je izbrisan."
