@@ -34,6 +34,18 @@
                 <source>comment.is_spam</source>
                 <target>The content of this comment is considered spam.</target>
             </trans-unit>
+            <trans-unit id="upload_scan_type">
+                <source>Please upload a valid PDF, PNG or JPG file</source>
+                <target>Upload a PDF, PNG or JPG file.</target>
+            </trans-unit>
+            <trans-unit id="upload_image_type">
+                <source>Please upload a valid png or jpg image</source>
+                <target>Upload a PNG or JPG image.</target>
+            </trans-unit>
+            <trans-unit id="password_mismatch">
+                <source>The password fields must match.</source>
+                <target>The passwords do not match.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

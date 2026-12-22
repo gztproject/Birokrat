@@ -3,7 +3,7 @@
 {% block body_id entity ~ '_new' %}
 
 {% block toolbar %}
-    {{ include('components/_page_header.html.twig', { title: 'title.' ~ entity ~ '_new'|trans }) }}
+    {{ include('components/_page_header.html.twig', { title: ('title.' ~ entity ~ '_new')|trans }) }}
 {% endblock %}
 
 {% block main %}

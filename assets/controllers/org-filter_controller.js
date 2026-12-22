@@ -3,6 +3,7 @@ import { isoDateFromUnix, unixEndOfDay, unixStartOfDay, withQuery } from '../js/
 
 export default class extends Controller {
     static targets = ['organization', 'from', 'to', 'year'];
+    static values = { allLabel: { type: String, default: '*' } };
 
     async connect() {
         try {
@@ -36,7 +37,7 @@ export default class extends Controller {
         const response = await fetch('/dashboard/organization/list');
         const data = await response.json();
         this.organizationTarget.innerHTML = '';
-        this.organizationTarget.append(new Option('*', ''));
+        this.organizationTarget.append(new Option(this.allLabelValue, ''));
         data[0].data.organizations.forEach((org) => {
             this.organizationTarget.append(new Option(org.name, org.id));
         });

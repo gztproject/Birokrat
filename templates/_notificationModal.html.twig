@@ -1,12 +1,23 @@
-<div id="notificationModal" class="modal fade" role="dialog" tabindex="-1">
+{# Also carries the translated texts scripts need (read with uiMessage() in assets/js/common/modal-action.js). #}
+<div id="notificationModal" class="modal fade" tabindex="-1" aria-labelledby="notificationModalTitle" aria-hidden="true"
+     data-error-message="{{ 'error.action_failed'|trans }}"
+     data-date-required-message="{{ 'error.date_required'|trans }}"
+     data-reason-required-message="{{ 'error.reason_required'|trans }}"
+     data-recipient-required-message="{{ 'error.recipient_required'|trans }}"
+     data-send-failed-message="{{ 'invoice.not_sent'|trans }}"
+     data-min-rows-message="{{ 'error.min_rows'|trans }}"
+     data-last-item-message="{{ 'error.last_invoice_item'|trans }}">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title">{{ 'label.notification'|trans }}</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h2 class="modal-title h5" id="notificationModalTitle">{{ 'label.notification'|trans }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'label.close'|trans }}"></button>
       </div>
       <div class="modal-body">
-        <div id="notificationBody"></div>
+        <div id="notificationBody" aria-live="polite"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'label.close'|trans }}</button>
       </div>
     </div>
   </div>

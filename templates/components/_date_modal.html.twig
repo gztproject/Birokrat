@@ -1,0 +1,56 @@
+{#
+    Date dialog behind "issue", "pay" and "book" (document-action / expense-bundle controllers).
+    title: default heading; issue_title, pay_title: heading per action when one dialog serves both;
+    hint: one sentence saying what confirming does; with_payment_method, with_bank_cost: extra
+    fields, shown only while paying.
+#}
+<div id="dateModal" class="modal fade" tabindex="-1" aria-labelledby="dateModalTitle" aria-hidden="true"
+     {%- if issue_title|default(false) %} data-issue-title="{{ issue_title }}"{% endif %}
+     {%- if pay_title|default(false) %} data-pay-title="{{ pay_title }}"{% endif %}>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="dateModalTitle">{{ title|default('label.date'|trans) }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'label.close'|trans }}"></button>
+            </div>
+            <div class="modal-body">
+                {% if hint|default(false) %}
+                    <p>{{ hint }}</p>
+                {% endif %}
+                <form class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="modalDate">{{ date_label|default('label.date'|trans) }}</label>
+                        {{ include('components/_sl_date.html.twig', {
+                            native: { id: 'modalDate', name: 'date' },
+                            display_label: date_label|default('label.date'|trans),
+                        }) }}
+                    </div>
+                    {% if with_payment_method|default(false) %}
+                        <div class="col-sm-6" data-pay-only>
+                            <label class="form-label" for="modalPaymentMethod">{{ 'label.paymentMethod'|trans }}</label>
+                            <select id="modalPaymentMethod" class="form-select">
+                                <option value="00">{{ 'label.cash'|trans }}</option>
+                                <option value="10">{{ 'label.transfer'|trans }}</option>
+                            </select>
+                        </div>
+                    {% endif %}
+                    {% if with_bank_cost|default(false) %}
+                        <div class="col-sm-6" data-pay-only>
+                            <label class="form-label" for="modalBankCost">{{ 'label.bankCost'|trans }}</label>
+                            <div class="input-group">
+                                <input id="modalBankCost" class="form-control" type="number" step="0.01" min="0" lang="sl" name="bankCost" value="0">
+                                <span class="input-group-text">€</span>
+                            </div>
+                        </div>
+                    {% endif %}
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ 'label.cancel'|trans }}</button>
+                <button id="submitDate" type="button" class="btn btn-success">
+                    <i class="fa fa-check" aria-hidden="true"></i> {{ confirm_label|default('action.confirm'|trans) }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

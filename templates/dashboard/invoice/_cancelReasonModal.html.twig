@@ -1,28 +1,8 @@
-<!-- Modal -->
-<div id="cancelReasonModal" class="modal fade" role="dialog">
-  <div class="modal-dialog">
-
-    <!-- Modal content-->
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">{{ 'label.cancel_reason'|trans }}</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        
-      </div>
-      <div class="modal-body">
-        <div class='row'>
-            <form>            
-                {{ 'label.cancel_reason'|trans }}:<br>
-                <input id='cancelReason' class='form-control' type="text" name="reason">    
-                <input id='cancelId' type="text" name="id" hidden='true'>  
-            </form> 
-        </div>        
-      </div>
-      <div class="modal-footer">
-        <button id='submitCancel' type="submit" class="btn btn-danger" ><i class="fa fa-times" aria-hidden="true"></i> {{ 'action.cancel'|trans }}</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'label.close'|trans }}</button>
-      </div>
-    </div>
-
-  </div>
-</div>
+{{ include('components/_reason_modal.html.twig', {
+    id: 'cancelReasonModal',
+    reason_id: 'cancelReason',
+    submit_id: 'submitCancel',
+    title: 'title.cancel_invoice'|trans,
+    label: 'label.cancel_reason'|trans,
+    confirm_label: 'action.cancel_invoice'|trans,
+}, with_context = false) }}

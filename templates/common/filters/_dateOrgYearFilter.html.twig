@@ -1,30 +1,36 @@
-<form class="filter-panel" data-controller="org-filter" data-action="submit->org-filter#apply">
-    <div class="mb-3">
+<form class="filter-panel" data-controller="org-filter" data-org-filter-all-label-value="{{ 'label.all_organizations'|trans }}" data-action="submit->org-filter#apply">
+    <div class="filter-field filter-field-wide">
         <label class="form-label" for="organizationPicker">{{ 'label.organization'|trans }}</label>
         <select id="organizationPicker" class="form-select" name="organization" data-org-filter-target="organization" data-action="change->org-filter#onOrganizationChange"></select>
     </div>
-    <div class="mb-3">
+    <div class="filter-field filter-field-narrow">
         <label class="form-label" for="dateFieldYear">{{ 'label.year'|trans }}</label>
         <select id="dateFieldYear" class="form-select" data-org-filter-target="year" data-action="change->org-filter#onYearChange">
-            <option value=""></option>
+            <option value="">—</option>
             {% for y in range('now'|date('Y') + 1, 2018) %}
                 <option value="{{ y }}">{{ y }}</option>
             {% endfor %}
         </select>
+    </div>
+    <div class="filter-field">
         <label class="form-label" for="dateFieldFrom">{{ 'label.dateFrom'|trans }}</label>
-        {{ include('components/_sl_date.html.twig', { native: {
+        {{ include('components/_sl_date.html.twig', { display_label: 'label.dateFrom'|trans, native: {
             id: 'dateFieldFrom',
             'data-org-filter-target': 'from',
             'data-action': 'change->org-filter#onFromChange',
         }}) }}
+    </div>
+    <div class="filter-field">
         <label class="form-label" for="dateFieldTo">{{ 'label.dateTo'|trans }}</label>
-        {{ include('components/_sl_date.html.twig', { native: {
+        {{ include('components/_sl_date.html.twig', { display_label: 'label.dateTo'|trans, native: {
             id: 'dateFieldTo',
             'data-org-filter-target': 'to',
             'data-action': 'change->org-filter#onToChange',
         }}) }}
     </div>
-    <div class="mb-3">
-        <button type="button" id="clearFilterBtn" class="btn btn-outline-danger w-100" data-action="org-filter#clear">{{ 'label.clear' | trans }}</button>
+    <div class="filter-field filter-field-actions">
+        <button type="button" id="clearFilterBtn" class="btn btn-outline-secondary" data-action="org-filter#clear">
+            <i class="fa fa-times" aria-hidden="true"></i> {{ 'label.clear'|trans }}
+        </button>
     </div>
 </form>

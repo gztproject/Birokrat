@@ -444,7 +444,7 @@
       </trans-unit>
       <trans-unit id="hpXH_zb" resname="label.line2">
         <source>label.line2</source>
-        <target>Naslov</target>
+        <target>Naslov (2. vrstica)</target>
       </trans-unit>
       <trans-unit id="JFGm3aF" resname="label.create_address">
         <source>label.create_address</source>
@@ -564,7 +564,7 @@
       </trans-unit>
       <trans-unit id="BnRpKWV" resname="label.travelExpense">
         <source>label.travelExpense</source>
-        <target>Potni stošek</target>
+        <target>Potni strošek</target>
       </trans-unit>
       <trans-unit id="_31SQqY" resname="transaction.no_transactions_found">
         <source>transaction.no_transactions_found</source>
@@ -725,7 +725,7 @@
       </trans-unit>
       <trans-unit id="action.bookVisibleTravelExpenses" resname="action.bookVisibleTravelExpenses">
         <source>action.bookVisibleTravelExpenses</source>
-        <target>Knjiži vidne potne stroške</target>
+        <target>Poknjiži neknjižene</target>
       </trans-unit>
       <trans-unit id="label.cancelled" resname="label.cancelled">
         <source>label.cancelled</source>
@@ -753,7 +753,7 @@
       </trans-unit>
       <trans-unit id="label.paidOnSpot" resname="label.paidOnSpot">
         <source>label.paidOnSpot</source>
-        <target>Plačano</target>
+        <target>Plačano ob prejemu</target>
       </trans-unit>
       <trans-unit id="label.transaction" resname="label.transaction">
         <source>label.transaction</source>
@@ -777,7 +777,7 @@
       </trans-unit>
       <trans-unit id="title.partner_list" resname="title.partner_list">
         <source>title.partner_list</source>
-        <target>Nov partner</target>
+        <target>Partnerji</target>
       </trans-unit>
       <trans-unit id="label.isClient" resname="label.isClient">
         <source>label.isClient</source>
@@ -925,7 +925,7 @@
       </trans-unit>
       <trans-unit id="action.bookVisibleLunchExpenses" resname="action.bookVisibleLunchExpenses">
         <source>action.bookVisibleLunchExpenses</source>
-        <target>Knjiži vidne</target>
+        <target>Poknjiži neknjižene</target>
       </trans-unit>
       <trans-unit id="menu.toggle_nav" resname="menu.toggle_nav">
         <source>menu.toggle_nav</source>

@@ -32,6 +32,7 @@ title:
     transaction: Nova transakcija
   edit:
     user: Urejanje uporabnika {username}
+    transaction: "Urejanje transakcije"
   delete:
     userModal: Izbris uporabnika
   login: Varna prijava
@@ -40,6 +41,17 @@ title:
   partners: Pregled po dobaviteljih
   incomingInvoices: Prejeti računi
   updates: Posodobitve
+  book_lunchExpenses: "Knjiženje stroškov prehrane"
+  book_travelExpenses: "Knjiženje potnih stroškov"
+  cancel_invoice: "Preklic računa"
+  edit_user: "Urejanje uporabnika %username%"
+  incomingInvoice_edit: "Urejanje prejetega računa"
+  incomingInvoice_new: "Nov prejeti račun"
+  issue_invoice: "Izdaja računa"
+  partner_edit: "Urejanje partnerja %partner%"
+  pay_invoice: "Plačilo računa"
+  reject_invoice: "Zavrnitev računa"
+  travelExpense: "Potni strošek"
 
 label:
   create:
@@ -88,6 +100,23 @@ label:
   displayName: Prikazno ime
   emailRole: Vloga
   partnerEmailsDiffer: E-naslovi na partnerju so prazni ali se razlikujejo od tega pošiljanja.
+  all_organizations: "Vse organizacije"
+  booking_date: "Datum knjiženja"
+  current_password: "Trenutno geslo"
+  datePaid: "Datum plačila"
+  images: "Slike"
+  new_password: "Novo geslo"
+  new_password_confirm: "Ponovite novo geslo"
+  no_preset: "Brez predloge"
+  oldPassword: "Trenutno geslo"
+  rejected: "Zavrnjen"
+  save_organization: "Shrani"
+  select_row: "Izberi vrstico"
+  show: "Prikaži"
+  signature: "Podpis (slika .png ali .jpg)"
+  signaturePicture: "Podpis"
+  travelStop: "Postanki"
+  travel_stops: "Postanki"
 
 action:
   add:
@@ -108,6 +137,16 @@ action:
   send: Pošlji
   saveOnPartner: Shrani na partnerja
   editPartnerEmails: Uredi partnerja
+  add_allocation: "Dodaj razdelitev"
+  add_email: "Dodaj e-naslov"
+  add_stop: "Dodaj postanek"
+  book: "Poknjiži"
+  cancel_invoice: "Prekliči račun"
+  confirm: "Potrdi"
+  open_calendar: "Odpri koledar"
+  remove_row: "Odstrani vrstico"
+  remove_stop: "Odstrani postanek"
+  show_partner: "Pokaži partnerja"
 
 body:
   delete:
@@ -140,6 +179,17 @@ help:
   invoice:
     issueDate: Datum izdaje računa
   login: Prijava
+  admin_users: "Dodajanje in urejanje uporabnikov ter njihovih pravic."
+  admin_updates: "Preverjanje in namestitev novih različic Birokrata."
+  allocations: "Neobvezno. Del zneska lahko razporedite na druge konte, preostanek se knjiži na zgoraj izbrani konto."
+  book_travelExpenses: "Poknjiženi bodo vsi še neknjiženi potni stroški v obdobju, izbranem v filtru. Za vsako organizacijo nastane ena skupna knjižba."
+  book_lunchExpenses: "Poknjiženi bodo vsi še neknjiženi stroški prehrane v obdobju, izbranem v filtru. Za vsako organizacijo nastane ena skupna knjižba."
+  change_password: "Polja za geslo izpolnite samo, če želite geslo spremeniti."
+  preset_konto_missing: "Konta iz predloge ni med izbirami. Konta izberite ročno."
+  presets: "Predloga izpolni oba konta in opis."
+  scan: "PDF, PNG ali JPG, največ 8 MB."
+  transaction_hidden: "Skrita knjižba ni vključena v pregled, bilanco, izkaz in davčni povzetek."
+  travel_stops: "Postanke vnesite po vrsti, od začetka do cilja. Razdalja se meri od prejšnjega postanka."
 
 Save: Shrani
 
@@ -181,3 +231,33 @@ update:
     cache: Čiščenje predpomnilnika
 date:
   invalid: Vnesite datum v obliki dan. mesec. leto, na primer 15. 3. 2026.
+
+error:
+  action_failed: "Dejanja ni bilo mogoče izvesti. Poskusite znova."
+  date_required: "Vnesite datum."
+  last_invoice_item: "Račun mora imeti vsaj eno postavko."
+  min_rows: "Te vrstice ni mogoče odstraniti."
+  min_travel_stops: "Potni strošek potrebuje vsaj dva postanka: začetek in cilj."
+  reason_required: "Vnesite razlog."
+  recipient_required: "Vnesite vsaj enega prejemnika."
+
+invoice:
+  email_body_default: "Račun v prilogi."
+  mail_redirected: "Razvojno ali testno okolje: odhodna pošta je preusmerjena na %address%."
+  not_sent: "Račun ni bil poslan."
+
+lunchExpense:
+  no_lunchExpenses_found: "Ne najdem nobenega stroška prehrane."
+
+organization:
+  deleted_successfully: "Organizacija je izbrisana."
+  updated_successfully: "Organizacija je shranjena."
+
+partner:
+  deleted_successfully: "Partner je izbrisan."
+  no_partners_found: "Ne najdem nobenega partnerja."
+  updated_successfully: "Partner je shranjen."
+
+user:
+  deleted_successfully: "Uporabnik je izbrisan."
+  saved_successfully: "Uporabnik je shranjen."

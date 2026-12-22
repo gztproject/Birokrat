@@ -23,64 +23,18 @@
 </div>
 {{ include('components/_infinite_list_end.html.twig') }}
 
-<div id="rejectReasonModal" class="modal fade" role="dialog" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">{{ 'label.reject_reason'|trans }}</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-            <form>
-                <label class="form-label" for="rejectReason">{{ 'label.reject_reason'|trans }}</label>
-                <input id="rejectReason" class="form-control" type="text" name="reason">
-                <input id="rejectId" type="hidden" name="id">
-            </form>
-      </div>
-      <div class="modal-footer">
-        <button id="submitReject" type="submit" class="btn btn-danger"><i class="fa fa-times" aria-hidden="true"></i> {{ 'action.reject'|trans }}</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'label.close'|trans }}</button>
-      </div>
-    </div>
-  </div>
-</div>
+{{ include('components/_reason_modal.html.twig', {
+    id: 'rejectReasonModal',
+    reason_id: 'rejectReason',
+    submit_id: 'submitReject',
+    title: 'title.reject_invoice'|trans,
+    label: 'label.reject_reason'|trans,
+    confirm_label: 'action.reject'|trans,
+}, with_context = false) }}
 
-<div id="dateModal" class="modal fade" role="dialog" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">{{ 'label.date'|trans }}</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-            <form>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                <label class="form-label" for="modalDate">{{ 'label.date'|trans }}</label>
-                {{ include('components/_sl_date.html.twig', { native: {
-                    id: 'modalDate',
-                    name: 'date',
-                }}) }}
-                <input id="dateId" type="hidden" name="id">
-                </div>
-                <div class="col-md-6 mb-3">
-                <label class="form-label" for="modalPaymentMethod">{{ 'label.paymentMethod'|trans }}</label>
-                <select id="modalPaymentMethod" class="form-select">
-                    <option value="00">{{ 'label.cash'|trans}}</option>
-                    <option value="10">{{ 'label.transfer'|trans}}</option>
-                </select>
-                </div>
-                </div>
-                <div class="mb-0">
-                    <label class="form-label" for="modalBankCost">{{ 'label.bankCost'|trans }}</label>
-                    <input id="modalBankCost" class="form-control" type="number" step="0.01" lang="sl" name="bankCost" value="0">
-                </div>
-            </form>
-      </div>
-      <div class="modal-footer">
-        <button id="submitDate" type="submit" class="btn btn-success"><i class="fa fa-check" aria-hidden="true"></i> {{ 'action.OK'|trans }}</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'label.close'|trans }}</button>
-      </div>
-    </div>
-  </div>
-</div>
+{{ include('components/_date_modal.html.twig', {
+    title: 'title.pay_invoice'|trans,
+    date_label: 'label.datePaid'|trans,
+    with_payment_method: true,
+    with_bank_cost: true,
+}, with_context = false) }}

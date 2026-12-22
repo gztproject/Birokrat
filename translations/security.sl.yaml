@@ -1,0 +1,2 @@
+# The stock Slovenian text for a failed sign-in reads "invalid permissions"; say what actually went wrong.
+"Invalid credentials.": "Napačno uporabniško ime ali geslo."

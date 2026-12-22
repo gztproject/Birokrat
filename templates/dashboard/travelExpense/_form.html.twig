@@ -1,104 +1,99 @@
-{{ form_start(form, {'attr': {'class': 'bs-component', 'data-controller': 'collection travel-form', 'data-collection-min-rows-value': '2'}}) }}   
-     
-     <div class="row">
-        <div class="col-sm-6">
-            <div class="mb-3">                    
-                    {{ form_label(form.organization, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                    {{ form_widget(form.organization, {'attr': {'class': 'form-control'}}) }}                
-                </div>
-            </div>            
-        </div>
-        <div class="col-sm-6">
-            <div class="mb-3">
-                {{ form_label(form.date, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                <div class="input-group">
-                    {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
-                </div>
+{% macro stop_row(stop) %}
+    <tr data-collection-row>
+        <td class="travel-stop-order" data-label="{{ 'label.stop_number'|trans }}">
+            {{ form_widget(stop.stopOrder, {attr: {class: 'form-control StopOrder', readonly: 'readonly', tabindex: '-1', 'aria-label': 'label.stop_number'|trans}}) }}
+        </td>
+        <td data-label="{{ 'label.post'|trans }}">
+            {{ form_widget(stop.post, {attr: {class: 'form-select', 'data-action': 'change->travel-form#fillDistance', 'aria-label': 'label.post'|trans}}) }}
+            {{ form_errors(stop.post) }}
+        </td>
+        <td data-label="{{ 'label.distance'|trans }}">
+            <div class="input-group">
+                {{ form_widget(stop.distanceFromPrevious, {attr: {class: 'form-control', 'aria-label': 'label.distance'|trans}}) }}
+                <span class="input-group-text">km</span>
             </div>
-        </div>
-    </div>
+            {{ form_errors(stop.distanceFromPrevious) }}
+        </td>
+        <td class="text-end" data-label="">
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="collection#remove" aria-label="{{ 'action.remove_stop'|trans }}" title="{{ 'action.remove_stop'|trans }}">
+                <i class="fa fa-minus" aria-hidden="true"></i>
+            </button>
+        </td>
+    </tr>
+{% endmacro %}
+{% import _self as rows %}
+
+{{ form_start(form, {attr: {
+    'data-controller': 'collection travel-form',
+    'data-collection-min-rows-value': '2',
+    'data-collection-min-rows-message-value': 'error.min_travel_stops'|trans,
+}}) }}
+    {{ form_errors(form) }}
+
     <div class="row">
-        <div class="col-sm-8">
-            <div class="mb-3">
-                {{ form_label(form.reason, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                <div class='input-group'>
-                    {{ form_widget(form.reason, {'attr': {'class': 'form-control'}}) }}
-                </div>
+        {{ form_row(form.organization, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+        {{ form_row(form.date, {row_attr: {class: 'col-md-3 mb-3'}}) }}
+        <div class="col-md-3 mb-3">
+            {{ form_label(form.advance) }}
+            <div class="input-group">
+                {{ form_widget(form.advance) }}
+                <span class="input-group-text">€</span>
             </div>
-        </div>
-        <div class="col-sm-4">
-            <div class="mb-3">
-                {{ form_label(form.advance, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                <div class='input-group'>
-                    {{ form_widget(form.advance, {'attr': {'class': 'form-control'}}) }}
-                </div>
-            </div>
+            {{ form_errors(form.advance) }}
         </div>
     </div>
+
+    <div class="row">
+        {{ form_row(form.reason, {row_attr: {class: 'col-md-12 mb-3'}}) }}
+    </div>
+
     {% if form.employee is defined or form.rate is defined %}
-    <div class="row">
-        {% if form.employee is defined %}
-        <div class="col-sm-6">
-            <div class="mb-3">
-                {{ form_label(form.employee, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                <div class='input-group'>
-                    {{ form_widget(form.employee, {'attr': {'class': 'form-control'}}) }}
-                </div>
-            </div>
+        <div class="row">
+            {% if form.employee is defined %}
+                {{ form_row(form.employee, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+            {% endif %}
+            {% if form.rate is defined %}
+                {{ form_row(form.rate, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+            {% endif %}
         </div>
+    {% endif %}
+
+    <fieldset class="mb-3">
+        <legend class="form-label fs-6">{{ 'label.travel_stops'|trans }}</legend>
+        <div class="form-text mt-0 mb-2">{{ 'help.travel_stops'|trans }}</div>
+        <table id="travel-stops-table" class="table table-sm align-middle collection-as-cards">
+            <thead>
+                <tr>
+                    <th class="travel-stop-order">{{ 'label.stop_number'|trans }}</th>
+                    <th>{{ 'label.post'|trans }}</th>
+                    <th>{{ 'label.distance'|trans }}</th>
+                    <th><span class="visually-hidden">{{ 'label.actions'|trans }}</span></th>
+                </tr>
+            </thead>
+            <tbody data-collection-target="container" data-travel-form-target="container" data-prototype="{{ rows.stop_row(form.travelStopCommands.vars.prototype)|e('html_attr') }}">
+                {% for travelStop in form.travelStopCommands %}
+                    {{ rows.stop_row(travelStop) }}
+                {% endfor %}
+            </tbody>
+        </table>
+        {{ form_errors(form.travelStopCommands) }}
+        <button type="button" class="btn btn-sm btn-outline-success" data-action="collection#add">
+            <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add_stop'|trans }}
+        </button>
+    </fieldset>
+
+    <div class="form-actions-sticky d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('label.create_travelExpense'|trans) }}
+        </button>
+        {% if include_save_and_create_new|default(false) %}
+            {{ form_widget(form.saveAndCreateNew, {label: 'label.save_and_create_new', attr: {class: 'btn btn-secondary'}}) }}
         {% endif %}
-        {% if form.rate is defined %}
-        <div class="col-sm-6">
-            <div class="mb-3">
-                {{ form_label(form.rate, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                <div class='input-group'>
-                    {{ form_widget(form.rate, {'attr': {'class': 'form-control'}}) }}
-                </div>
-            </div>
-        </div>
+        {% if include_back_to_home_link|default(false) %}
+            <a href="{{ path('travelExpense_index') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+            </a>
         {% endif %}
     </div>
-    {% endif %}
-        <div class="bs-component">            
-            <table id="travel-stops-table" class="table table-hover collection-as-cards">
-                <thead>
-                    <tr>
-                        <th>{{ 'label.stop_number'|trans }}</th>
-                        <th>{{ 'label.post'|trans }}</th>
-                        <th>{{ 'label.distance'|trans }}</th>
-                        <th></th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody id='tableBody' class="travelStops" data-collection-target="container" data-travel-form-target="container" data-prototype="{{ form_widget(form.travelStopCommands.vars.prototype)|e('html_attr') }}">
-                
-                {% for travelStop in form.travelStopCommands %}
-                    <tr class="form-group travel-stop-tr-{{ loop.index0 }}" data-collection-row>
-                        <td data-label="{{ 'label.stop_number'|trans }}">{{ form_widget(travelStop.stopOrder, {'attr': {'class': 'form-control StopOrder'}})}}</td>
-                        <td class="post-Selector" data-stop-index="{{ loop.index0 }}" data-label="{{ 'label.post'|trans }}">{{ form_widget(travelStop.post, {'attr': {'class': 'form-control', 'data-action': 'change->travel-form#fillDistance'}})}}</td>
-                        <td colspan="2" data-label="{{ 'label.distance'|trans }}">{{ form_widget(travelStop.distanceFromPrevious, {'attr': {'class': 'form-control'}})}}</td>
-                        <td class="removeBtn" data-label=""><button type="button" class="btn btn-sm btn-danger" data-action="collection#remove"><i class="fa fa-minus" aria-hidden="true"></i></button></td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-            <button type="button" class="btn btn-sm btn-success mb-3" data-action="collection#add">
-                <i class="fa fa-plus" aria-hidden="true"></i>
-            </button>
-        </div>
-        <div class="form-actions-sticky d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">
-                <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('label.create_travelExpense'|trans) }}
-            </button>
-            {% if include_save_and_create_new %}
-                {{ form_widget(form.saveAndCreateNew, {label: 'label.save_and_create_new', attr: {class: 'btn btn-primary'}}) }}
-            {% endif %}
-            {% if include_back_to_home_link %}
-                <a href="{{ path('travelExpense_index') }}" class="btn btn-secondary">
-                    <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
-                </a>
-            {% endif %}
-       </div>
     {{ form_row(form._token) }}
-    {{ form_end(form, {'render_rest': false}) }}
+{{ form_end(form, {'render_rest': false}) }}

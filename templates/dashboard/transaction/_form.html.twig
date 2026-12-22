@@ -1,142 +1,98 @@
-{{ form_start(form, {'attr': include_templates
-    ? {'class': 'bs-component', 'data-controller': 'transaction-form'}
-    : {'class': 'bs-component'}
-}) }}
+{# hasDocument: the amounts come from a linked document, so those fields are shown but cannot be changed. #}
+{{ form_start(form, {attr: include_templates ? {'data-controller': 'transaction-form'} : {}}) }}
+    {{ form_errors(form) }}
     <div class="row">
-        <div class="col-sm-6">
-            <div class="mb-3">                    
-                {{ form_label(form.organization, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                <div class='input-group'>
-                    {% if not hasDocument %}
-                        {{ form_widget(form.organization, {'attr': {'class': 'form-control'}}) }}  
-                    {% else %}  
-                        {{ form_widget(form.organization, {'attr': {'class': 'form-control'}, 'disabled': true}) }}
-                    {% endif %}           
-                                   
-                </div>
-            </div>            
+        <div class="col-md-6 mb-3">
+            {{ form_label(form.organization) }}
+            {{ form_widget(form.organization, {disabled: hasDocument}) }}
+            {{ form_errors(form.organization) }}
         </div>
-        <div class="col-sm-6">
-            <div class="mb-3">
-             {{ form_label(form.date, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                <div class='input-group date' id='TransactionDatePicker'>               
-                    {% if not hasDocument %}
-                        {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}  
-                    {% else %}  
-                        {{ form_widget(form.date, {'attr': {'class': 'form-control'}, 'disabled': true}) }}
-                    {% endif %}
-                    </div>
-                </div>
-            </div>
+        <div class="col-md-3 mb-3">
+            {{ form_label(form.date) }}
+            {{ form_widget(form.date, {disabled: hasDocument}) }}
+            {{ form_errors(form.date) }}
         </div>
     </div>
     {% if include_templates %}
     <div class="row">
-        <div class="col-sm-12">
-             <div class="mb-3"> 
-                <label class='col-form-label-lg' for='transaction_presets' >{{ 'label.presets'|trans }}</label> 
-                <div class='input-group'>
-                    <select id="transaction_presets" class="form-control" name="transaction[preset]" data-transaction-form-target="preset" data-action="change->transaction-form#applyPreset">
-                    {#ToDo: Create an entity for this kind of favourites and a system to manage them. #}
-                        <option value="0" data-debit="" data-credit="" data-description=""></option>
-                        <option value="1" data-debit="919" data-credit="110" data-description="Prenos na osebni račun">Prenos na osebni račun / izplačilo gotovine</option>
-                        <option value="2" data-debit="489" data-credit="919" data-description="Drugi stroški">Drugi stroški</option>
-                        <option value="3" data-debit="415" data-credit="110" data-description="Stroški bančnih storitev">Stroški banke</option>
-                        <option value="4" data-debit="486" data-credit="919" data-description="Povračilo stroškov SP">Povračilo stroškov SP in posameznikom</option>
-                        <option value="5" data-debit="484" data-credit="252" data-description="Obveznost za plačilo prispevkov za socialno varnost"> Obveznost za plačilo prispevkov za socialno varnost</option>
-                        <option value="6" data-debit="252" data-credit="785" data-description="Plačilo prispevkov za socialno varnost - MK">Plačani prispevki za soc. varnost (MK)</option> 
-                        <option value="7" data-debit="252" data-credit="110" data-description="Plačilo prispevkov za socialno varnost">Plačilo prispevkov za socialno varnost</option>                        
-                        <option value="8" data-debit="810" data-credit="264" data-description="Obveznost za akontacijo dohodnine">Akontacija dohodnine (nastala obveznost)</option>
-                        <option value="9" data-debit="810" data-credit="110" data-description="Plačilo akontacije dohodnine">Plačilo akontacije dohodnine</option>
-                        <option value="10" data-debit="810" data-credit="110" data-description="Plačilo dohodnine (poračun)">Plačilo dohodnine (letni poračun)</option>
-                        <option value="11" data-debit="162" data-credit="810" data-description="Preplačana akontacija dohodnine">Preplačana akontacija dohodnine</option> -->
-                        <option value="12" data-debit="110" data-credit="810" data-description="Vračilo preplačane akontacije dohodnine">Vračilo preplačane akontacije dohodnine</option>
-                        <option value="13" data-debit="703" data-credit="491" data-description="Prenos stroškov v odhodke">Prenos stroškov v odhodke</option>
-                        <option value="14" data-debit="801" data-credit="703" data-description="Ugotavljanje izida - odhodki">Ugotavljanje izida - odhodki</option>
-                        <option value="15" data-debit="760" data-credit="801" data-description="Ugotavljanje izida - prihodki">Ugotavljanje izida - prihodki</option>
-                        <option value="16" data-debit="110" data-credit="120" data-description="Delno plačilo računa">Delno plačilo računa</option>
-                    </select> 
-                </div>
-             </div>
+        <div class="col-12 mb-3">
+            <label class="form-label" for="transaction_presets">{{ 'label.presets'|trans }}</label>
+            <select id="transaction_presets" class="form-select" name="transaction[preset]" data-transaction-form-target="preset" data-action="change->transaction-form#applyPreset" aria-describedby="transaction_presets_help">
+            {# ToDo: Create an entity for this kind of favourites and a system to manage them. #}
+                <option value="0" data-debit="" data-credit="" data-description="">{{ 'label.no_preset'|trans }}</option>
+                <option value="1" data-debit="919" data-credit="110" data-description="Prenos na osebni račun">Prenos na osebni račun / izplačilo gotovine</option>
+                <option value="2" data-debit="489" data-credit="919" data-description="Drugi stroški">Drugi stroški</option>
+                <option value="3" data-debit="415" data-credit="110" data-description="Stroški bančnih storitev">Stroški banke</option>
+                <option value="4" data-debit="486" data-credit="919" data-description="Povračilo stroškov SP">Povračilo stroškov SP in posameznikom</option>
+                <option value="5" data-debit="484" data-credit="252" data-description="Obveznost za plačilo prispevkov za socialno varnost">Obveznost za plačilo prispevkov za socialno varnost</option>
+                <option value="6" data-debit="252" data-credit="785" data-description="Plačilo prispevkov za socialno varnost - MK">Plačani prispevki za soc. varnost (MK)</option>
+                <option value="7" data-debit="252" data-credit="110" data-description="Plačilo prispevkov za socialno varnost">Plačilo prispevkov za socialno varnost</option>
+                <option value="8" data-debit="810" data-credit="264" data-description="Obveznost za akontacijo dohodnine">Akontacija dohodnine (nastala obveznost)</option>
+                <option value="9" data-debit="810" data-credit="110" data-description="Plačilo akontacije dohodnine">Plačilo akontacije dohodnine</option>
+                <option value="10" data-debit="810" data-credit="110" data-description="Plačilo dohodnine (poračun)">Plačilo dohodnine (letni poračun)</option>
+                <option value="11" data-debit="162" data-credit="810" data-description="Preplačana akontacija dohodnine">Preplačana akontacija dohodnine</option>
+                <option value="12" data-debit="110" data-credit="810" data-description="Vračilo preplačane akontacije dohodnine">Vračilo preplačane akontacije dohodnine</option>
+                <option value="13" data-debit="703" data-credit="491" data-description="Prenos stroškov v odhodke">Prenos stroškov v odhodke</option>
+                <option value="14" data-debit="801" data-credit="703" data-description="Ugotavljanje izida - odhodki">Ugotavljanje izida - odhodki</option>
+                <option value="15" data-debit="760" data-credit="801" data-description="Ugotavljanje izida - prihodki">Ugotavljanje izida - prihodki</option>
+                <option value="16" data-debit="110" data-credit="120" data-description="Delno plačilo računa">Delno plačilo računa</option>
+            </select>
+            <div id="transaction_presets_help" class="form-text">{{ 'help.presets'|trans }}</div>
+            <div class="form-text text-warning" data-transaction-form-target="missing" hidden>{{ 'help.preset_konto_missing'|trans }}</div>
         </div>
     </div>
     {% endif %}
     <div class="row">
-        <div class="col-sm-6">
-            <div class="mb-3">                    
-                {{ form_label(form.debitKonto, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.debitKonto, {'attr': {'class': 'form-control', 'data-transaction-form-target': 'debit'}}) }}                
-                    </div>
-            </div>            
-        </div>
-        <div class="col-sm-6">
-            <div class="mb-3">                    
-                {{ form_label(form.creditKonto, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.creditKonto, {'attr': {'class': 'form-control', 'data-transaction-form-target': 'credit'}}) }}                
-                    </div>
-            </div>            
-        </div>
+        {{ form_row(form.debitKonto, {row_attr: {class: 'col-md-6 mb-3'}, attr: {'data-transaction-form-target': 'debit'}}) }}
+        {{ form_row(form.creditKonto, {row_attr: {class: 'col-md-6 mb-3'}, attr: {'data-transaction-form-target': 'credit'}}) }}
     </div>
     <div class="row">
-        <div class="col-sm-5">
-            <div class="mb-3">                    
-                {{ form_label(form.sum, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                    {% if not hasDocument %}
-                        {{ form_widget(form.sum, {'attr': {'class': 'form-control'}}) }}  
-                    {% else %}  
-                        {{ form_widget(form.sum, {'attr': {'class': 'form-control'}, 'disabled': true}) }}
-                    {% endif %}              
-                    </div>
-            </div>            
+        <div class="col-sm-6 col-md-3 mb-3">
+            {{ form_label(form.sum) }}
+            <div class="input-group">
+                {{ form_widget(form.sum, {disabled: hasDocument}) }}
+                <span class="input-group-text">€</span>
+            </div>
+            {{ form_errors(form.sum) }}
         </div>
         {% if form.bankCost is defined %}
-        <div class="col-sm-4">
-            <div class="mb-3">
-                {{ form_label(form.bankCost, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                <div class='input-group'>
-                    {{ form_widget(form.bankCost, {'attr': {'class': 'form-control'}}) }}
-                </div>
+        <div class="col-sm-6 col-md-3 mb-3">
+            {{ form_label(form.bankCost) }}
+            <div class="input-group">
+                {{ form_widget(form.bankCost) }}
+                <span class="input-group-text">€</span>
             </div>
+            {{ form_errors(form.bankCost) }}
         </div>
         {% endif %}
-        <div class="col-sm-6">
-            <div class="mb-3">                    
-                {{ form_label(form.description, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}                
-                    <div class='input-group'>
-                    {% if not hasDocument %}
-                        {{ form_widget(form.description, {'attr': {'class': 'form-control', 'data-transaction-form-target': 'description'}}) }} 
-                    {% else %}
-                        <textarea class='form-control' disabled='true'>{{ document }}</textarea> 
-                    {% endif %}                  
-                    </div>
-                     
-            </div>            
-        </div>
-        <div class="col-sm-1">
-            <div class="mb-3">                    
-                {{ form_label(form.hidden, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.hidden, {'attr': {'class': 'form-control'}}) }}                
-                    </div>
-            </div>            
+    </div>
+    <div class="row">
+        <div class="col-md-9 mb-3">
+            {{ form_label(form.description) }}
+            {% if not hasDocument %}
+                {{ form_widget(form.description, {attr: {'data-transaction-form-target': 'description', rows: 3}}) }}
+            {% else %}
+                {% do form.description.setRendered() %}
+                <textarea id="{{ form.description.vars.id }}" class="form-control" rows="3" disabled>{{ document }}</textarea>
+            {% endif %}
+            {{ form_errors(form.description) }}
         </div>
     </div>
+    {{ form_row(form.hidden, {help: 'help.transaction_hidden'}) }}
+
     <div class="form-actions-sticky d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">
-                <i class="fa fa-save" aria-hidden="true"></i> {{ button_label }}
-            </button>  
-            {% if include_save_and_create_new %}
-                {{ form_widget(form.saveAndCreateNew, {label: 'label.save_and_create_new', attr: {class: 'btn btn-primary'}}) }}
-            {% endif %}  
-            {% if include_back_to_home_link %}        
-                <a href="{{ path('transaction_index') }}" class="btn btn-secondary">
-                    <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
-                </a>
-            {% endif %} 
-       </div>
-           
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-save" aria-hidden="true"></i> {{ button_label }}
+        </button>
+        {% if include_save_and_create_new %}
+            {{ form_widget(form.saveAndCreateNew, {label: 'label.save_and_create_new', attr: {class: 'btn btn-secondary'}}) }}
+        {% endif %}
+        {% if include_back_to_home_link %}
+            <a href="{{ path('transaction_index') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+            </a>
+        {% endif %}
+    </div>
+
 {{ form_row(form._token) }}
 {{ form_end(form, {'render_rest': false}) }}

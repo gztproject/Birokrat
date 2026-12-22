@@ -20,10 +20,13 @@
         {% set rowClass = "table-primary" %}
         {% set status = "issued" %}
     {% endif %}
-    <tr data-id={{ invoice.id }} class="invoiceRow {{ rowClass }}" data-action="click->document-action#openRow">
+    <tr data-id="{{ invoice.id }}" class="invoiceRow {{ rowClass }}" data-action="click->document-action#openRow">
         <td class="col-number">
-            <span class="doc-number">{% if invoice.state == 10 %}{{ 'label.draft'|trans }}{% elseif invoice.state == 40 %}{{ 'label.cancelled'|trans }}{% else %}{{ invoice.number }}{% endif %}</span>
-            {{ include('components/_status_badge.html.twig', { status: status }) }}
+            {# A draft or cancelled invoice has no number: its state stands in for it, so the badge would only repeat it. #}
+            <a class="doc-number" href="{{ path('invoice_show', {'id': invoice.id}) }}">{% if invoice.state == 10 %}{{ 'label.draft'|trans }}{% elseif invoice.state == 40 %}{{ 'label.cancelled'|trans }}{% else %}{{ invoice.number }}{% endif %}</a>
+            {% if invoice.state != 10 and invoice.state != 40 %}
+                {{ include('components/_status_badge.html.twig', { status: status }) }}
+            {% endif %}
         </td>
         <td class="col-date">{{ invoice.dateOfIssueString }}</td>
         <td class="col-party">{{ invoice.Recepient.ShortName }}</td>
@@ -39,21 +42,21 @@
             {% embed 'components/_action_menu.html.twig' %}
                 {% block primary %}
                     {% if invoice.State == 10 %}
-                        <a href="{{ path('invoice_edit', {'id': invoice.id}) }}" class="btn btn-sm btn-primary">
-                            <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
+                        <a href="{{ path('invoice_edit', {'id': invoice.id}) }}" class="btn btn-sm btn-outline-secondary row-action-secondary" title="{{ 'action.edit'|trans }}">
+                            <i class="fa fa-edit" aria-hidden="true"></i> <span class="btn-label">{{ 'action.edit'|trans }}</span>
                         </a>
-                        <button class="set-issued btn btn-sm btn-success" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#issue"><i class="fa fa-share-square" aria-hidden="true"></i>
-                                {{ 'action.setIssued'|trans }}
+                        <button class="set-issued btn btn-sm btn-success" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#issue" title="{{ 'action.setIssued'|trans }}"><i class="fa fa-share-square" aria-hidden="true"></i>
+                                <span class="btn-label">{{ 'action.setIssued'|trans }}</span>
                         </button>
                     {% endif %}
                     {% if invoice.State == 20 %}
-                        <button class="set-paid btn btn-sm btn-success" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#pay"><i class="fa fa-euro-sign" aria-hidden="true"></i>
-                                {{ 'action.setPaid'|trans }}
+                        <button class="set-paid btn btn-sm btn-success" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#pay" title="{{ 'action.setPaid'|trans }}"><i class="fa fa-euro-sign" aria-hidden="true"></i>
+                                <span class="btn-label">{{ 'action.setPaid'|trans }}</span>
                         </button>
                     {% endif %}
                     {% if invoice.State == 00 or invoice.State == 10 %}
-                    <button class="cancel btn btn-sm btn-danger" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#cancel"><i class="fa fa-times" aria-hidden="true"></i>
-                                {{ 'action.cancel'|trans }}
+                    <button class="cancel btn btn-sm btn-outline-danger row-action-secondary" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#cancel" title="{{ 'action.cancel_invoice'|trans }}"><i class="fa fa-times" aria-hidden="true"></i>
+                                <span class="btn-label">{{ 'action.cancel_invoice'|trans }}</span>
                     </button>
                     {% endif %}
                 {% endblock %}

@@ -1,36 +1,34 @@
-<form class="bs-component" data-controller="expense-filter" data-expense-filter-table-value="travelExpensesTable" data-action="submit->expense-filter#apply">
-    <fieldset class="mb-3">
-        <label class="col-form-label-lg" for="dateFieldFrom">{{ 'label.dateFrom'|trans }}</label>
-        {{ include('components/_sl_date.html.twig', { native: {
+<form class="filter-panel" data-controller="expense-filter" data-expense-filter-table-value="travelExpensesTable" data-action="submit->expense-filter#apply">
+    <div class="filter-field">
+        <label class="form-label" for="dateFieldFrom">{{ 'label.dateFrom'|trans }}</label>
+        {{ include('components/_sl_date.html.twig', { display_label: 'label.dateFrom'|trans, native: {
             id: 'dateFieldFrom',
             'data-expense-filter-target': 'from',
             'data-action': 'change->expense-filter#onFromChange',
         }}) }}
-        <label class="col-form-label-lg" for="dateFieldTo">{{ 'label.dateTo'|trans }}</label>
-        {{ include('components/_sl_date.html.twig', { native: {
+    </div>
+    <div class="filter-field">
+        <label class="form-label" for="dateFieldTo">{{ 'label.dateTo'|trans }}</label>
+        {{ include('components/_sl_date.html.twig', { display_label: 'label.dateTo'|trans, native: {
             id: 'dateFieldTo',
             'data-expense-filter-target': 'to',
             'data-action': 'change->expense-filter#onToChange',
         }}) }}
-    </fieldset>
-
-    <fieldset class="mb-3">
-        <div class="form-check">
-          <label class="form-check-label">
+    </div>
+    <fieldset class="filter-field filter-field-checks">
+        <legend class="form-label">{{ 'label.show'|trans }}</legend>
+        <div class="form-check form-check-inline">
             <input class="form-check-input" type="checkbox" id="showBooked" data-expense-filter-target="booked" data-action="change->expense-filter#onBookedChange">
-            {{ 'label.booked' | trans }}
-          </label>
+            <label class="form-check-label" for="showBooked">{{ 'label.booked'|trans }}</label>
         </div>
-        <div class="form-check">
-          <label class="form-check-label">
+        <div class="form-check form-check-inline">
             <input class="form-check-input" type="checkbox" id="showUnbooked" data-expense-filter-target="unbooked" data-action="change->expense-filter#onUnbookedChange">
-            {{ 'label.unbooked' | trans }}
-          </label>
+            <label class="form-check-label" for="showUnbooked">{{ 'label.unbooked'|trans }}</label>
         </div>
     </fieldset>
-
-    <fieldset class="mb-3">
-        <button type="button" id="clearFilterBtn" class="btn btn-danger" data-action="expense-filter#clear">{{ 'label.clear' | trans }}</button>
-        <button type="button" id="selectAllBtn" class="btn btn-info" data-action="expense-filter#selectAll">{{ 'label.selectAll' | trans }}</button>
-    </fieldset>
+    <div class="filter-field filter-field-actions">
+        <button type="button" id="clearFilterBtn" class="btn btn-outline-secondary" data-action="expense-filter#clear">
+            <i class="fa fa-times" aria-hidden="true"></i> {{ 'label.clear'|trans }}
+        </button>
+    </div>
 </form>

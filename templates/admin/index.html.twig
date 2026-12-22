@@ -7,4 +7,14 @@
 {% endblock %}
 
 {% block main %}
+    <div class="kpi-grid">
+        <a class="kpi-card" href="{{ path('admin_user_index') }}">
+            <div class="kpi-label"><i class="fa fa-users" aria-hidden="true"></i> {{ 'menu.users'|trans }}</div>
+            <div class="kpi-meta">{{ 'help.admin_users'|trans }}</div>
+        </a>
+        <a class="kpi-card" href="{{ path('admin_update') }}">
+            <div class="kpi-label"><i class="fa fa-cloud-download-alt" aria-hidden="true"></i> {{ 'menu.updates'|trans }}</div>
+            <div class="kpi-meta">{{ 'help.admin_updates'|trans }}</div>
+        </a>
+    </div>
 {% endblock %}
