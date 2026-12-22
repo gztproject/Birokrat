@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { nextCollectionIndex } from '../js/common/collection-index';
 import { notify, uiMessage } from '../js/common/modal-action';
 
 export default class extends Controller {
@@ -49,28 +50,9 @@ export default class extends Controller {
         return this.containerTarget.querySelectorAll('[data-collection-row]');
     }
 
-    /**
-     * One past the highest index already in use. A form shown again keeps the keys it was
-     * submitted with, so after a row was removed they have gaps (0, 2): counting the rows
-     * would hand out 2 again and the new row would overwrite the existing one on submit.
-     */
     nextIndex() {
-        const marker = this.prototypeNameValue;
-        const sample = this.containerTarget.dataset.prototype?.match(/name="([^"]*)"/)?.[1] ?? '';
-        const prefix = sample.includes(marker) ? sample.slice(0, sample.indexOf(marker)) : null;
-        let next = this.rows().length;
-        if (prefix === null) {
-            return next;
-        }
-        this.containerTarget.querySelectorAll('[name]').forEach((field) => {
-            if (field.name.startsWith(prefix)) {
-                const index = Number.parseInt(field.name.slice(prefix.length), 10);
-                if (Number.isInteger(index) && index >= next) {
-                    next = index + 1;
-                }
-            }
-        });
-        return next;
+        const names = [...this.containerTarget.querySelectorAll('[name]')].map((field) => field.name);
+        return nextCollectionIndex(names, this.containerTarget.dataset.prototype, this.prototypeNameValue, this.rows().length);
     }
 
     renumber() {
