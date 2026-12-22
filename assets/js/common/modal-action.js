@@ -38,9 +38,32 @@ export async function postForm(url, payload) {
         body: new URLSearchParams(payload),
     });
     if (!response.ok) {
-        throw new Error(response.statusText || String(response.status));
+        throw await responseError(response);
     }
     return response;
+}
+
+/**
+ * A refusal the server explains (JSON with a `message`, e.g. an organization
+ * without booking accounts) keeps that explanation, and the link to where it
+ * can be put right, so the dialog can show them instead of a generic failure.
+ */
+async function responseError(response) {
+    const error = new Error(response.statusText || String(response.status));
+    if ((response.headers.get('Content-Type') ?? '').includes('json')) {
+        try {
+            const body = await response.json();
+            if (typeof body?.message === 'string' && body.message !== '') {
+                error.userMessage = body.message;
+                if (typeof body.settingsUrl === 'string' && body.settingsUrl.startsWith('/')) {
+                    error.link = { url: body.settingsUrl, label: body.settingsLabel || body.settingsUrl };
+                }
+            }
+        } catch {
+            // Not JSON after all: the generic message will do.
+        }
+    }
+    return error;
 }
 
 function errorBox(modal) {
@@ -56,9 +79,16 @@ function errorBox(modal) {
     return box;
 }
 
-export function showModalError(modal, message) {
+export function showModalError(modal, message, link) {
     const box = errorBox(modal);
     box.textContent = message;
+    if (link) {
+        const anchor = document.createElement('a');
+        anchor.className = 'alert-link';
+        anchor.href = link.url;
+        anchor.textContent = link.label;
+        box.append(' ', anchor);
+    }
     box.hidden = false;
 }
 
@@ -90,7 +120,8 @@ export function showFieldError(field, message) {
  * The handler is assigned, not added: opening the dialog again replaces what an
  * earlier, dismissed opening left behind, so one click can only ever act on the
  * record the dialog is showing now. `action` returns false to keep the dialog
- * open (a field needs fixing); a thrown error is shown inside the dialog.
+ * open (a field needs fixing); a thrown error is shown inside the dialog, in
+ * the server's own words when it gave any.
  */
 export function openActionModal(modal, button, action, { focus } = {}) {
     clearModalError(modal);
@@ -103,8 +134,8 @@ export function openActionModal(modal, button, action, { focus } = {}) {
             if (await action() === false) {
                 button.disabled = false;
             }
-        } catch {
-            showModalError(modal, uiMessage('errorMessage', 'The action could not be completed.'));
+        } catch (error) {
+            showModalError(modal, error?.userMessage || uiMessage('errorMessage', 'The action could not be completed.'), error?.link);
             button.disabled = false;
         }
     };

@@ -12,6 +12,7 @@ use App\Entity\Transaction\iTransactionDocument;
 use App\Entity\User\User;
 use App\Entity\Transaction\CreateTransactionCommand;
 use App\Formatting\SlovenianFormat;
+use App\Entity\Settings\MissingOrganizationSettingsException;
 
 #[ORM\Entity(repositoryClass: \App\Repository\LunchExpense\LunchExpenseBundleRepository::class)]
 class LunchExpenseBundle extends AggregateBase implements iTransactionDocument
@@ -73,10 +74,10 @@ class LunchExpenseBundle extends AggregateBase implements iTransactionDocument
     	
     	$c = new CreateTransactionCommand();
     	$c->date = $date;
-    	$cc = $this->organization->getOrganizationSettings()->getPaidTravelExpenseCredit();
-    	$dc = $this->organization->getOrganizationSettings()->getPaidTravelExpenseDebit();
+    	$cc = $this->organization->getOrganizationSettings()?->getPaidTravelExpenseCredit();
+    	$dc = $this->organization->getOrganizationSettings()?->getPaidTravelExpenseDebit();
     	if($cc == null || $dc == null)
-    		throw new \Exception("Please set konto preferences for this organization before issuing invoices.");
+    		throw MissingOrganizationSettingsException::kontos($this->organization);
     	$c->creditKonto = $cc;
     	$c->debitKonto = $dc;
     	$c->organization = $this->organization;

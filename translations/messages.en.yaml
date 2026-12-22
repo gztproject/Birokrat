@@ -411,6 +411,10 @@ lunchExpense:
 organization:
   deleted_successfully: "The organization was deleted."
   updated_successfully: "The organization was saved."
+  settings_missing:
+    kontos: "%organization% has no accounts set for this booking. Choose them in the organization's settings, then try again."
+    travel_rate: "%organization% has no travel rate set. Enter it in the organization's settings, then try again."
+    lunch_value: "%organization% creates meals automatically but has no meal allowance set. Enter it in the organization's settings, or turn automatic meals off."
 
 partner:
   deleted_successfully: "The partner was deleted."

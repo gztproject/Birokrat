@@ -16,6 +16,7 @@ use Symfony\Component\Validator\Constraints\Date;
 use App\Entity\Organization\Organization;
 use App\Formatting\SlovenianFormat;
 use PhpParser\Node\Expr\Cast\Int_;
+use App\Entity\Settings\MissingOrganizationSettingsException;
 
 #[ORM\Entity(repositoryClass: \App\Repository\LunchExpense\LunchExpenseRepository::class)]
 class LunchExpense extends AggregateBase implements iTransactionDocument
@@ -52,10 +53,10 @@ class LunchExpense extends AggregateBase implements iTransactionDocument
     	$c->organization = $this->organization;
     	$c->date = $this->date;
     	
-    	$dc = $this->organization->getOrganizationSettings()->getIncurredTravelExpenseDebit();
-    	$cc = $this->organization->getOrganizationSettings()->getIncurredTravelExpenseCredit();
+    	$dc = $this->organization->getOrganizationSettings()?->getIncurredTravelExpenseDebit();
+    	$cc = $this->organization->getOrganizationSettings()?->getIncurredTravelExpenseCredit();
     	if($cc == null || $dc == null)
-    		throw new \LogicException("Please set konto preferences for this organization before issuing invoices.");
+    		throw MissingOrganizationSettingsException::kontos($this->organization);
     	$c->creditKonto = $cc;
     	$c->debitKonto = $dc;
     	if($this->sum === null)
@@ -90,10 +91,10 @@ class LunchExpense extends AggregateBase implements iTransactionDocument
     	$this->setState(States::booked);
     	$c = new CreateTransactionCommand();
     	$c->date = $date;
-    	$cc = $this->organization->getOrganizationSettings()->getPaidTravelExpenseCredit();
-    	$dc = $this->organization->getOrganizationSettings()->getPaidTravelExpenseDebit();
+    	$cc = $this->organization->getOrganizationSettings()?->getPaidTravelExpenseCredit();
+    	$dc = $this->organization->getOrganizationSettings()?->getPaidTravelExpenseDebit();
     	if($cc == null || $dc == null)
-    		throw new \Exception("Please set konto preferences for this organization before booking expenses.");
+    		throw MissingOrganizationSettingsException::kontos($this->organization);
     	$c->creditKonto = $cc;
     	$c->debitKonto = $dc;
     	$c->organization = $this->organization;

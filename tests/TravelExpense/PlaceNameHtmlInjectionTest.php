@@ -158,9 +158,11 @@ class PlaceNameHtmlInjectionTest extends WebTestCase
 
     private function assertActionRan(Response $response, string $body): void
     {
-        $this->assertContains(
-            $response->getStatusCode(),
-            [302, 500],
+        // The organization here has no booking accounts: a new claim builds its stops and is
+        // then refused with the notice that points to the settings. The form was still accepted.
+        $refusedForSettings = $response->getStatusCode() === 200 && str_contains($body, 'data-missing-settings');
+        $this->assertTrue(
+            $refusedForSettings || \in_array($response->getStatusCode(), [302, 500], true),
             'The travel-claim form was not accepted, so create/remove did not run. Status '
             .$response->getStatusCode().' body starts: '.substr($body, 0, 500),
         );

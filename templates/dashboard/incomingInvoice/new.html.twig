@@ -12,6 +12,7 @@
 {% endblock %}
 
 {% block main %}
+    {{ include('components/_missing_settings.html.twig') }}
     {{ include('dashboard/incomingInvoice/_form.html.twig', {
         form: form,
         button_label: 'label.create_invoice'|trans,

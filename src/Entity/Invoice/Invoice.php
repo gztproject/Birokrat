@@ -16,6 +16,7 @@ use App\Formatting\SlovenianFormat;
 use App\Entity\Transaction\Transaction;
 use App\Entity\Transaction\iTransactionDocument;
 use App\Entity\Transaction\CreateTransactionCommand;
+use App\Entity\Settings\MissingOrganizationSettingsException;
 
 #[ORM\Entity(repositoryClass: \App\Repository\Invoice\InvoiceRepository::class)]
 class Invoice extends AggregateBase implements iTransactionDocument
@@ -242,10 +243,10 @@ class Invoice extends AggregateBase implements iTransactionDocument
     	$c = new CreateTransactionCommand();
     	$c->organization = $this->issuer;
     	$c->date = $this->dateOfIssue;
-    	$cc = $this->issuer->getOrganizationSettings()->getIssueInvoiceCredit();
-    	$dc = $this->issuer->getOrganizationSettings()->getIssueInvoiceDebit();
+    	$cc = $this->issuer->getOrganizationSettings()?->getIssueInvoiceCredit();
+    	$dc = $this->issuer->getOrganizationSettings()?->getIssueInvoiceDebit();
     	if($cc == null || $dc == null)
-    		throw new \Exception("Please set konto preferences for this organization before issuing invoices.");
+    		throw MissingOrganizationSettingsException::kontos($this->issuer);
     	$c->creditKonto = $cc;
     	$c->debitKonto = $dc;
     	$c->sum = $this->totalPrice;
@@ -264,10 +265,10 @@ class Invoice extends AggregateBase implements iTransactionDocument
     	$c = new CreateTransactionCommand();
     	$c->organization = $this->issuer;
     	$c->date = $this->datePaid;
-    	$cc = $this->issuer->getOrganizationSettings()->getInvoicePaidCredit();
-    	$dc = $this->issuer->getOrganizationSettings()->getInvoicePaidDebit();
+    	$cc = $this->issuer->getOrganizationSettings()?->getInvoicePaidCredit();
+    	$dc = $this->issuer->getOrganizationSettings()?->getInvoicePaidDebit();
     	if($cc == null || $dc == null)
-    		throw new \Exception("Please set konto preferences for this organization before issuing invoices.");
+    		throw MissingOrganizationSettingsException::kontos($this->issuer);
     	$c->creditKonto = $cc;
     	$c->debitKonto = $dc;
     	$c->sum = $this->totalPrice;

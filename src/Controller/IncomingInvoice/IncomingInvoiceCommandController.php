@@ -15,6 +15,8 @@ use App\Entity\IncomingInvoice\CreateIncomingInvoiceCommand;
 use App\Entity\IncomingInvoice\UpdateIncomingInvoiceCommand;
 use App\Entity\Transaction\Transaction;
 use App\Service\Ledger\BankFeeFactory;
+use App\Entity\Settings\MissingOrganizationSettingsException;
+use App\Service\Organization\MissingOrganizationSettingsNotice;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -23,7 +25,7 @@ class IncomingInvoiceCommandController extends AbstractController
 {    
        
     #[Route(path: "/dashboard/incomingInvoice/new", methods: ["GET", "POST"], name: "incomingInvoice_new")]
-    public function new(Request $request, ManagerRegistry $doctrine, BankFeeFactory $bankFees): Response
+    public function new(Request $request, ManagerRegistry $doctrine, BankFeeFactory $bankFees, MissingOrganizationSettingsNotice $settingsNotice): Response
     {
     	$c = new CreateIncomingInvoiceCommand();
     	
@@ -32,35 +34,44 @@ class IncomingInvoiceCommandController extends AbstractController
     	]);
     	
     	$form->handleRequest($request);
-    	
+    	$missingSettings = null;
+
     	if ($form->isSubmitted() && $form->isValid()) {
     		$c->scanFilename = $this->storeIncomingInvoiceScan($form->get('scan')->getData());
-    		$invoice = $this->getUser()->createIncomingInvoice($c);
-    		$allocations = $c->allocations ?? [];
-    		if($c->paidOnSpot)
-    			$transactions = $invoice->setReceivedAndPaid(new \DateTime('now'), $this->getUser(), $c->paymentMethod, $c->debitKonto, $allocations);
-    		else
-    			$transactions = $invoice->setReceived(new \DateTime('now'), $this->getUser(), $c->debitKonto, $allocations);
-    		    		
-    		$em = $doctrine->getManager();
-    		$em->persist($invoice);
-    		BankFeeFactory::persist($em, $transactions);
-    		$fee = $bankFees->createIfNeeded($invoice->getRecepient(), new \DateTime('now'), $c->bankCost ?? 0, $this->getUser(), $invoice, $transactions[0]);
-    		if ($fee) {
-    			$em->persist($fee);
+    		try {
+    			$invoice = $this->getUser()->createIncomingInvoice($c);
+    			$allocations = $c->allocations ?? [];
+    			if($c->paidOnSpot)
+    				$transactions = $invoice->setReceivedAndPaid(new \DateTime('now'), $this->getUser(), $c->paymentMethod, $c->debitKonto, $allocations);
+    			else
+    				$transactions = $invoice->setReceived(new \DateTime('now'), $this->getUser(), $c->debitKonto, $allocations);
+
+    			$em = $doctrine->getManager();
+    			$em->persist($invoice);
+    			BankFeeFactory::persist($em, $transactions);
+    			$fee = $bankFees->createIfNeeded($invoice->getRecepient(), new \DateTime('now'), $c->bankCost ?? 0, $this->getUser(), $invoice, $transactions[0]);
+    			if ($fee) {
+    				$em->persist($fee);
+    			}
+    			$em->flush();
+
+    			return $this->redirectToRoute('incomingInvoice_show', array('id'=> $invoice->getId()));
+    		} catch (MissingOrganizationSettingsException $e) {
+    			// Nothing was saved: show the form again, as entered, with what the organization lacks.
+    			$this->discardIncomingInvoiceScan($c->scanFilename);
+    			$c->scanFilename = null;
+    			$missingSettings = $settingsNotice->view($e);
     		}
-    		$em->flush();
-    		
-    		return $this->redirectToRoute('incomingInvoice_show', array('id'=> $invoice->getId()));
     	}
     	
     	return $this->render('dashboard/incomingInvoice/new.html.twig', [
     			'form' => $form->createView(),
+    			'missing_settings' => $missingSettings,
     	]);
     }
     
     #[Route(path: "/dashboard/incomingInvoice/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}/clone", methods: ["GET", "POST"], name: "incomingInvoice_clone")]
-    public function clone(Request $request, IncomingInvoice $invoice, ManagerRegistry $doctrine): Response
+    public function clone(Request $request, IncomingInvoice $invoice, ManagerRegistry $doctrine, MissingOrganizationSettingsNotice $settingsNotice): Response
     {
     	if (!$this->getUser()->belongsTo($invoice->getRecepient()))
     		throw $this->createNotFoundException();
@@ -76,27 +87,47 @@ class IncomingInvoiceCommandController extends AbstractController
     	]);
     	
     	$form->handleRequest($request);
+    	$missingSettings = null;
     	
     	if ($form->isSubmitted() && $form->isValid()) {
     		$uploaded = $this->storeIncomingInvoiceScan($form->get('scan')->getData());
     		if ($uploaded) {
     			$c->scanFilename = $uploaded;
     		}
-    		$clone->update($c, $this->getUser());
-    		$transactions = $clone->setReceived(new \DateTime('now'), $this->getUser(), $c->debitKonto ?? null, $c->allocations ?? []);
-    		$em = $doctrine->getManager();
-    		
-    		$em->persist($clone);
-    		BankFeeFactory::persist($em, $transactions);
-    		$em->flush();
-    		
-    		return $this->redirectToRoute('incomingInvoice_show', array('id'=> $clone->getId()));
+    		try {
+    			$clone->update($c, $this->getUser());
+    			$transactions = $clone->setReceived(new \DateTime('now'), $this->getUser(), $c->debitKonto ?? null, $c->allocations ?? []);
+    			$em = $doctrine->getManager();
+
+    			$em->persist($clone);
+    			BankFeeFactory::persist($em, $transactions);
+    			$em->flush();
+
+    			return $this->redirectToRoute('incomingInvoice_show', array('id'=> $clone->getId()));
+    		} catch (MissingOrganizationSettingsException $e) {
+    			// Only the scan uploaded with this attempt goes; one copied from the original invoice stays.
+    			$this->discardIncomingInvoiceScan($uploaded);
+    			$missingSettings = $settingsNotice->view($e);
+    		}
     	}
     	
     	return $this->render('dashboard/incomingInvoice/edit.html.twig', [
     			'invoice' => $clone,
     			'form' => $form->createView(),
+    			'missing_settings' => $missingSettings,
     	]);
+    }
+
+    /** Removes a scan stored for an invoice that was then not saved, so it is not left behind unowned. */
+    private function discardIncomingInvoiceScan(?string $filename): void
+    {
+    	if (!$filename) {
+    		return;
+    	}
+    	$path = $this->getParameter('incoming_scans_directory').'/'.basename($filename);
+    	if (is_file($path)) {
+    		@unlink($path);
+    	}
     }
 
     private function storeIncomingInvoiceScan(?UploadedFile $scanFile): ?string
