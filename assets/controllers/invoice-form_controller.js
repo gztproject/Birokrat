@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { formatPrice, parseAmount } from '../js/common/format';
+import { notify, uiMessage } from '../js/common/modal-action';
 
 function daysBetween(fromValue, toValue) {
     if (!fromValue || !toValue) {
@@ -194,7 +195,7 @@ export default class extends Controller {
     removeItem(event) {
         const rows = this.itemsTarget.querySelectorAll('tr.invoice-item');
         if (rows.length <= 1) {
-            window.alert("Can't delete last item!");
+            notify(uiMessage('lastItemMessage', 'An invoice needs at least one item.'));
             return;
         }
         event.currentTarget.closest('tr').remove();

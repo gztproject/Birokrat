@@ -147,48 +147,48 @@
               </div>
         </div>    
         
-        <!-- Modal -->
-        <div id="emailModal" class="modal fade" role="dialog">
-            <div class="modal-dialog">
-            <!-- Modal content-->
+        <div id="emailModal" class="modal fade" tabindex="-1" aria-labelledby="emailModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title">{{ 'label.SendInvoiceHeader' | trans }}</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h2 class="modal-title h5" id="emailModalTitle">{{ 'label.SendInvoiceHeader'|trans }}</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'label.close'|trans }}"></button>
                     </div>
                     <div class="modal-body">
                         <form>
                             <div class="mb-3">
-                                <label for="emailInput">{{ 'label.to'|trans }}</label>
-                                <input type="text" class="form-control" id="emailInput" aria-describedby="emailHelp" placeholder="{{ 'help.recipientList'|trans }}" value="{{ invoice.recepient.formatToList }}">
+                                <label class="form-label" for="emailInput">{{ 'label.to'|trans }}</label>
+                                <input type="text" class="form-control" id="emailInput" aria-describedby="emailHelp" value="{{ invoice.recepient.formatToList }}">
                                 <div id="emailHelp" class="form-text">{{ 'help.recipientList'|trans }}</div>
                             </div>
                             <div class="mb-3">
-                                <label for="ccInput">{{ 'label.cc'|trans }}</label>
-                                <input type="text" class="form-control" id="ccInput" aria-describedby="ccHelp" placeholder="{{ 'help.recipientList'|trans }}" value="{{ invoice.recepient.formatCcList }}">
+                                <label class="form-label" for="ccInput">{{ 'label.cc'|trans }}</label>
+                                <input type="text" class="form-control" id="ccInput" aria-describedby="ccHelp" value="{{ invoice.recepient.formatCcList }}">
                                 <div id="ccHelp" class="form-text">{{ 'help.extraEmailsCc'|trans }}</div>
                             </div>
                             <div class="mb-3">
-                                <label for="subjectInput">{{ 'label.subject' | trans }}</label>
-                                <input type="text" class="form-control" id="subjectInput" aria-describedby="subjectHelp" placeholder="Enter subject" value="{{ 'label.invoice' | trans ~ ' ' ~ invoice.number }}">
+                                <label class="form-label" for="subjectInput">{{ 'label.subject'|trans }}</label>
+                                <input type="text" class="form-control" id="subjectInput" value="{{ 'label.invoice'|trans ~ ' ' ~ invoice.number }}">
                             </div>
                             <div class="mb-3">
-                                <label for="bodyInput">{{ 'label.body' | trans }}</label>
-                                <textarea class="form-control" id="bodyInput" aria-describedby="bodyHelp" placeholder="Enter body">{# {{ invoice.issuer.organizationSettings.invoiceEmailBody }} #}Račun v prilogi.</textarea>
+                                <label class="form-label" for="bodyInput">{{ 'label.body'|trans }}</label>
+                                <textarea class="form-control" id="bodyInput" rows="4">{{ 'invoice.email_body_default'|trans }}</textarea>
                             </div>
                             {% if mailer_override_to %}
-                                <div class="alert alert-info mb-0">DEV/test: outgoing mail is redirected to {{ mailer_override_to }}</div>
+                                <div class="alert alert-info mb-0">{{ 'invoice.mail_redirected'|trans({'%address%': mailer_override_to}) }}</div>
                             {% endif %}
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button id="sendEmailBtn" type="button" class="btn btn-secondary">Send</button>
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ 'label.cancel'|trans }}</button>
+                        <button id="sendEmailBtn" type="button" class="btn btn-primary">
+                            <i class="fa fa-paper-plane" aria-hidden="true"></i> {{ 'action.send'|trans }}
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
-        
+
 {{ include('dashboard/invoice/_dateModal.html.twig')}}
 {% endblock %}
 

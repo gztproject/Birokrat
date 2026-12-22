@@ -1,0 +1,26 @@
+{#
+    Dialog that asks for a reason before cancelling or rejecting a document (document-action controller).
+    id, reason_id, submit_id: element ids the controller looks up; title, label, confirm_label: translated texts.
+#}
+<div id="{{ id }}" class="modal fade" tabindex="-1" aria-labelledby="{{ id }}Title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="{{ id }}Title">{{ title }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'label.close'|trans }}"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <label class="form-label" for="{{ reason_id }}">{{ label }}</label>
+                    <input id="{{ reason_id }}" class="form-control" type="text" name="reason" maxlength="255" autocomplete="off">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ 'label.close'|trans }}</button>
+                <button id="{{ submit_id }}" type="button" class="btn btn-danger">
+                    <i class="fa fa-times" aria-hidden="true"></i> {{ confirm_label }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -34,6 +34,18 @@
                 <source>comment.is_spam</source>
                 <target>Vsebina tega komentarja se smatra za spam.</target>
             </trans-unit>
+            <trans-unit id="upload_scan_type">
+                <source>Please upload a valid PDF, PNG or JPG file</source>
+                <target>Naložite datoteko PDF, PNG ali JPG.</target>
+            </trans-unit>
+            <trans-unit id="upload_image_type">
+                <source>Please upload a valid png or jpg image</source>
+                <target>Naložite sliko PNG ali JPG.</target>
+            </trans-unit>
+            <trans-unit id="password_mismatch">
+                <source>The password fields must match.</source>
+                <target>Gesli se ne ujemata.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

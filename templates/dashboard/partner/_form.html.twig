@@ -1,179 +1,83 @@
-{% if show_confirmation|default(true) %}
-    {% set attr = {'data-confirmation': 'true'} %}
-    {{ include ('dashboard/partner/_delete_partner_confirmation.html.twig') }}
-{% endif %}
+{% macro email_row(extraEmail) %}
+    <div class="row g-2 mb-2" data-collection-row>
+        {{ form_widget(extraEmail.id) }}
+        <div class="col-sm-4">{{ form_widget(extraEmail.email, {attr: {'aria-label': 'label.email'|trans, placeholder: 'ime@domena.si'}}) }}{{ form_errors(extraEmail.email) }}</div>
+        <div class="col-sm-3">{{ form_widget(extraEmail.name, {attr: {'aria-label': 'label.displayName'|trans}}) }}</div>
+        <div class="col-sm-4">{{ form_widget(extraEmail.role, {attr: {'aria-label': 'label.emailRole'|trans}}) }}</div>
+        <div class="col-sm-1 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="collection#remove" aria-label="{{ 'action.remove_row'|trans }}" title="{{ 'action.remove_row'|trans }}">
+                <i class="fa fa-minus" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+{% endmacro %}
+{% import _self as rows %}
 
-<div class="invoice-document"> 
 {{ form_start(form) }}
-            
-        
-        <div class='row'>
-            <div class="col-sm-7">
-                <div class="mb-3"> 
-                    {{ form_label(form.name, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div> 
-            <div class="col-sm-5">
-                <div class="mb-3"> 
-                    {{ form_label(form.shortName, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.shortName, {'attr': {'class': 'form-control'}}) }} 
-                    </div>
-                </div>
-            </div>
+    {{ form_errors(form) }}
+
+    <div class="row">
+        {{ form_row(form.name, {row_attr: {class: 'col-md-7 mb-3'}}) }}
+        {{ form_row(form.shortName, {row_attr: {class: 'col-md-5 mb-3'}}) }}
+    </div>
+
+    <div class="row align-items-end">
+        {{ form_row(form.taxNumber, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+        {{ form_row(form.taxable, {row_attr: {class: 'col-md-3 mb-3'}}) }}
+        {{ form_row(form.isClient, {row_attr: {class: 'col-6 col-md-2 mb-3'}}) }}
+        {{ form_row(form.isSupplier, {row_attr: {class: 'col-6 col-md-3 mb-3'}}) }}
+    </div>
+
+    <div class="row">
+        {{ form_row(form.address.line1, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+        {{ form_row(form.address.line2, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+        {{ form_row(form.address.post, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+    </div>
+
+    <div class="row">
+        {{ form_row(form.email, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+        {{ form_row(form.www, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+    </div>
+
+    <fieldset class="mb-3" data-controller="collection" data-collection-min-rows-value="0">
+        <legend class="form-label fs-6">{{ 'label.extraEmails'|trans }}</legend>
+        <div class="form-text mt-0 mb-2">{{ 'help.extraEmailsCc'|trans }}</div>
+        <div class="row g-2 mb-1 small text-secondary d-none d-sm-flex collection-head" aria-hidden="true">
+            <div class="col-sm-4">{{ 'label.email'|trans }}</div>
+            <div class="col-sm-3">{{ 'label.displayName'|trans }}</div>
+            <div class="col-sm-4">{{ 'label.emailRole'|trans }}</div>
         </div>
-        
-        <div class='row'>
-            <div class="col-sm-9">
-                <div class="mb-3"> 
-                    {{ form_label(form.taxNumber, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.taxNumber, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="mb-3"> 
-                    {{ form_label(form.taxable, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.taxable, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div>
+        <div data-collection-target="container" data-prototype="{{ rows.email_row(form.extraEmailCommands.vars.prototype)|e('html_attr') }}">
+            {% for extraEmail in form.extraEmailCommands %}
+                {{ rows.email_row(extraEmail) }}
+            {% endfor %}
         </div>
-        <div class='row'>
-            <div class="col-sm-6">
-                <div class="mb-3">
-                    {{ form_label(form.isClient, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.isClient, {'attr': {'class': 'form-check-input'}}) }}
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6">
-                <div class="mb-3">
-                    {{ form_label(form.isSupplier, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.isSupplier, {'attr': {'class': 'form-check-input'}}) }}
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class='row'> 
-            <div class="col-sm-4">
-                <div class="mb-3">           
-                    {{ form_label(form.address.line1, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.address.line1, {'attr': {'class': 'form-control'}}) }} 
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="mb-3">           
-                    {{ form_label(form.address.line2, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.address.line2, {'attr': {'class': 'form-control'}}) }} 
-                    </div>
-                </div>
-            </div> 
-            <div class="col-sm-4">
-                <div class="mb-3">           
-                    {{ form_label(form.address.post, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.address.post, {'attr': {'class': 'form-control'}}) }} 
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class='row'>
-            <div class="col-sm-6">
-                <div class="mb-3">
-                    {{ form_label(form.email, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                    {{ form_help(form.email) }}
-                </div>
-            </div>
-            <div class="col-sm-6">
-                <div class="mb-3">
-                    {{ form_label(form.www, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.www, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="mb-3" data-controller="collection" data-collection-min-rows-value="0">
-            {{ form_label(form.extraEmailCommands, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-            {{ form_help(form.extraEmailCommands) }}
-            <div class="row mb-1 small text-muted">
-                <div class="col-sm-4">{{ 'label.email'|trans }}</div>
-                <div class="col-sm-3">{{ 'label.displayName'|trans }}</div>
-                <div class="col-sm-4">{{ 'label.emailRole'|trans }}</div>
-            </div>
-            <div data-collection-target="container" data-prototype="{{ ('<div class="row mb-2" data-collection-row>' ~ form_widget(form.extraEmailCommands.vars.prototype) ~ '<div class="col-sm-1"><button type="button" class="btn btn-sm btn-danger" data-action="collection#remove"><i class="fa fa-minus"></i></button></div></div>')|e('html_attr') }}">
-                {% for extraEmail in form.extraEmailCommands %}
-                    <div class="row mb-2" data-collection-row>
-                        {{ form_widget(extraEmail) }}
-                        <div class="col-sm-1"><button type="button" class="btn btn-sm btn-danger" data-action="collection#remove"><i class="fa fa-minus"></i></button></div>
-                    </div>
-                {% endfor %}
-            </div>
-            <button type="button" class="btn btn-sm btn-success mt-1" data-action="collection#add">
-                <i class="fa fa-plus"></i> {{ 'label.extraEmails'|trans }}
-            </button>
-        </div>
-        <div class='row'>
-            <div class="col-sm-6">
-                <div class="mb-3">
-                    {{ form_label(form.phone, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6">
-                <div class="mb-3">
-                    {{ form_label(form.mobile, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.mobile, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class='row'>
-            <div class="col-sm-8">
-                <div class="mb-3">
-                    {{ form_label(form.accountNumber, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.accountNumber, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="mb-3">
-                    {{ form_label(form.bic, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.bic, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div>
-        </div>
-                    
-        <div class="form-actions-sticky d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">
-                <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default(('label.save_partner')|trans) }}
-            </button>
-            {% if include_back_to_home_link|default(false) %}
-            <a href="{{ path('partner_index') }}" class="btn btn-secondary">
+        {{ form_errors(form.extraEmailCommands) }}
+        {# The rows above are rendered one by one; without this form_end() would print the field's label and help again. #}
+        {% do form.extraEmailCommands.setRendered %}
+        <button type="button" class="btn btn-sm btn-outline-success" data-action="collection#add">
+            <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add_email'|trans }}
+        </button>
+    </fieldset>
+
+    <div class="row">
+        {{ form_row(form.phone, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+        {{ form_row(form.mobile, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+    </div>
+
+    <div class="row">
+        {{ form_row(form.accountNumber, {row_attr: {class: 'col-md-8 mb-3'}}) }}
+        {{ form_row(form.bic, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+    </div>
+
+    <div class="form-actions-sticky d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('label.save_partner'|trans) }}
+        </button>
+        {% if include_back_to_home_link|default(false) %}
+            <a href="{{ path('partner_index') }}" class="btn btn-outline-secondary">
                 <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
             </a>
-            {% endif %}
-        </div>
+        {% endif %}
+    </div>
 {{ form_end(form) }}
-</div> 

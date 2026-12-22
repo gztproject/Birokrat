@@ -7,11 +7,11 @@
             <td class="col-actions text-end">
                 {% embed 'components/_action_menu.html.twig' %}
                     {% block primary %}
-                        <a href="{{ path('travelExpense_show', {'id': travelExpense.id}) }}" class="btn btn-sm btn-primary">
-                            <i class="fa fa-eye" aria-hidden="true"></i> {{ 'action.show'|trans }}
+                        <a href="{{ path('travelExpense_show', {'id': travelExpense.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.show'|trans }}">
+                            <i class="fa fa-eye" aria-hidden="true"></i> <span class="btn-label">{{ 'action.show'|trans }}</span>
                         </a>
                         {% if ShowCBs is defined and ShowCBs == true %}
-                            <input class="form-check-input TECheckBox" type="checkbox" value={{ travelExpense.id }}>
+                            <input class="form-check-input TECheckBox" type="checkbox" value="{{ travelExpense.id }}" aria-label="{{ 'label.select_row'|trans }}">
                         {% endif %}
                     {% endblock %}
                     {% block more %}

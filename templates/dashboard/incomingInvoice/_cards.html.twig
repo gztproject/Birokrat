@@ -17,7 +17,7 @@
     <div data-id="{{ invoice.id }}" class="list-card invoiceRow" data-action="click->document-action#openRow">
         <div>
             <div class="list-card-title">
-                {{ invoice.number }}
+                <a class="doc-number" href="{{ path('incomingInvoice_show', {'id': invoice.id}) }}">{{ invoice.number }}</a>
                 {{ include('components/_status_badge.html.twig', { status: status }) }}
             </div>
             <div class="list-card-sub">{{ invoice.Issuer.ShortName }} · {{ invoice.dateOfIssueString }}</div>

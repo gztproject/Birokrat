@@ -11,8 +11,7 @@
         action_url: path('travelExpense_new'),
         action_label: 'action.create_travelExpense'|trans,
         extra_actions: '
-            <button type="button" id="bookCheckedTEs" class="btn btn-sm btn-info">' ~ ('action.bookSelectedTravelExpenses'|trans) ~ '</button>
-            <button type="button" id="bookVisibleTEs" class="btn btn-sm btn-info" data-action="expense-bundle#bookVisible">' ~ ('action.bookVisibleTravelExpenses'|trans) ~ '</button>
+            <button type="button" id="bookVisibleTEs" class="btn btn-sm btn-info" data-action="expense-bundle#bookVisible"><i class="fa fa-book" aria-hidden="true"></i> ' ~ ('action.bookVisibleTravelExpenses'|trans) ~ '</button>
         '
     }) }}
 {% endblock %}
@@ -25,7 +24,6 @@
     <div class="bs-component">
     {{ include('dashboard/travelExpense/_table.html.twig', {
             travelExpenses: pagination,
-            ShowCBs: true,
             infinite: true,
             page: pagination.currentPageNumber,
             last_page: last_page,

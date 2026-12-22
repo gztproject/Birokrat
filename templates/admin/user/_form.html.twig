@@ -1,96 +1,52 @@
-{#
-    By default, forms enable client-side validation. This means that you can't
-    test the server-side validation errors from the browser. To temporarily
-    disable this validation, add the 'novalidate' attribute:
-
-    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
-#}
-
-{% if show_confirmation|default(true) %}
-    {% set attr = {'data-confirmation': 'true', 'autocomplete': 'off'} %}
-    {{ include('admin/user/_delete_user_confirmation.html.twig') }}
-{% endif %}
-
-{{ form_start(form, {attr: attr|default({})}) }}
-   
+{{ form_start(form, {attr: {autocomplete: 'off'}}) }}
     {{ form_errors(form) }}
-    <div class="mb-3">
-        {{ form_label(form.username) }}
-        {{ form_widget(form.username, {'attr': {'class': 'form-control'}}) }}
+
+    <div class="row">
+        {{ form_row(form.username, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+        {{ form_row(form.email, {row_attr: {class: 'col-md-6 mb-3'}}) }}
     </div>
+
     {% if showChangePassword|default(false) %}
-    <div class="mb-3">
-        {{ form_label(form.oldPassword) }}
-        {{ form_widget(form.oldPassword, {'attr': {'class': 'form-control', 'autocomplete':'new-password'}}) }}
-    </div>
-    <div class="mb-3">
-        {{ form_label(form.password.first) }}
-        {{ form_widget(form.password.first, {'attr': {'class': 'form-control', 'autocomplete':'new-password'}}) }}
-    </div>
-    <div class="mb-3">
-        {{ form_label(form.password.second) }}
-        {{ form_widget(form.password.second, {'attr': {'class': 'form-control', 'autocomplete':'new-password'}}) }}
-    </div>
+        <div class="row">
+            {{ form_row(form.oldPassword, {row_attr: {class: 'col-md-4 mb-3'}, attr: {autocomplete: 'current-password'}}) }}
+            {{ form_row(form.password.first, {row_attr: {class: 'col-md-4 mb-3'}, label: 'label.new_password', attr: {autocomplete: 'new-password'}}) }}
+            {{ form_row(form.password.second, {row_attr: {class: 'col-md-4 mb-3'}, label: 'label.new_password_confirm', attr: {autocomplete: 'new-password'}}) }}
+        </div>
+        <div class="form-text mt-n2 mb-3">{{ 'help.change_password'|trans }}</div>
     {% endif %}
-    
-    {% if showNewPassword|default(false)%}   
-    
-    <div class="mb-3">
-        {{ form_label(form.password.first) }}
-        {{ form_widget(form.password.first, {'attr': {'class': 'form-control', 'required':'required', 'autocomplete':'new-password'}}) }}
-    </div>
-    <div class="mb-3">
-        {{ form_label(form.password.second) }}
-        {{ form_widget(form.password.second, {'attr': {'class': 'form-control', 'required':'required', 'autocomplete':'new-password'}}) }}
-    </div>
-    
+
+    {% if showNewPassword|default(false) %}
+        <div class="row">
+            {{ form_row(form.password.first, {row_attr: {class: 'col-md-6 mb-3'}, attr: {required: 'required', autocomplete: 'new-password'}}) }}
+            {{ form_row(form.password.second, {row_attr: {class: 'col-md-6 mb-3'}, attr: {required: 'required', autocomplete: 'new-password'}}) }}
+        </div>
     {% endif %}
-    <div class="mb-3">
-        {{ form_label(form.email) }}
-        {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
-    </div>    
-    <div class="mb-3">
-        {{ form_label(form.firstName) }}
-        {{ form_widget(form.firstName, {'attr': {'class': 'form-control'}}) }}
+    {{ form_errors(form.password) }}
+
+    <div class="row">
+        {{ form_row(form.firstName, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+        {{ form_row(form.lastName, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+        {{ form_row(form.position, {row_attr: {class: 'col-md-4 mb-3'}}) }}
     </div>
-    <div class="mb-3">
-        {{ form_label(form.lastName) }}
-        {{ form_widget(form.lastName, {'attr': {'class': 'form-control'}}) }}
+
+    <div class="row">
+        {{ form_row(form.phone, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+        {{ form_row(form.mobile, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+        {{ form_row(form.signature, {row_attr: {class: 'col-md-4 mb-3'}}) }}
     </div>
-    <div class="mb-3">
-        {{ form_label(form.position) }}
-        {{ form_widget(form.position, {'attr': {'class': 'form-control'}}) }}
-    </div>
-    <div class="mb-3">
-        {{ form_label(form.phone) }}
-        {{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
-    </div>
-    <div class="mb-3">
-        {{ form_label(form.mobile) }}
-        {{ form_widget(form.mobile, {'attr': {'class': 'form-control'}}) }}
-    </div>
-    <div class="mb-3">
-        {{ form_label(form.signature) }}
-        {{ form_widget(form.signature, {'attr': {'class': 'form-control'}}) }}
-    </div>    
-    
-    
-    <div class="mb-3">
-        {{ form_label(form.isRoleAdmin, "",{'label_attr': {'class': 'form-check-label'}}) }}<br>
-        {{ form_widget(form.isRoleAdmin, {'attr': {'class': 'form-check-input'}}) }}
-    </div>
+
+    {{ form_row(form.isRoleAdmin) }}
 
     <div class="form-actions-sticky d-flex flex-wrap gap-2">
-        <button type="submit" class="{{ button_css|default("btn btn-primary") }}">
+        <button type="submit" class="{{ button_css|default('btn btn-primary') }}">
             <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('label.create_user'|trans) }}
         </button>
         {% if include_back_to_home_link|default(false) %}
-            <a href="{{ path('admin_user_index') }}" class="btn btn-secondary">
+            <a href="{{ path('admin_user_index') }}" class="btn btn-outline-secondary">
                 <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
             </a>
         {% endif %}
     </div>
-    
+
 {{ form_row(form._token) }}
 {{ form_end(form, {'render_rest': false}) }}
-

@@ -59,7 +59,7 @@ class UserType extends AbstractType
             		'empty_data' => '',
             ])  
             ->add('signature', FileType::class, [
-            		'label' => 'Signature (.png/.jpg image)',
+            		'label' => 'label.signature',
             		'mapped' => false,
             		'required' => false,
             		'constraints' => [

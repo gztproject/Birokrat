@@ -12,6 +12,6 @@
     'overdue': 'label.overdue',
     'paid': 'label.paid',
     'cancelled': 'label.cancelled',
-    'rejected': 'action.reject',
+    'rejected': 'label.rejected',
 }[status]|default('label.draft') %}
 <span class="badge rounded-pill status-badge {{ badge_class }}">{{ badge_label|trans }}</span>

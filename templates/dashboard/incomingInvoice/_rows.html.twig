@@ -20,9 +20,9 @@
         {% set rowClass = "table-primary" %}
         {% set status = "issued" %}
     {% endif %}
-    <tr data-id={{ invoice.id }} class="invoiceRow {{ rowClass }}" data-action="click->document-action#openRow">
+    <tr data-id="{{ invoice.id }}" class="invoiceRow {{ rowClass }}" data-action="click->document-action#openRow">
         <td class="col-number">
-            <span class="doc-number">{{ invoice.number }}</span>
+            <a class="doc-number" href="{{ path('incomingInvoice_show', {'id': invoice.id}) }}">{{ invoice.number }}</a>
             {{ include('components/_status_badge.html.twig', { status: status }) }}
         </td>
         <td class="col-date">{{ invoice.dateOfIssueString }}</td>
@@ -39,11 +39,11 @@
             {% embed 'components/_action_menu.html.twig' %}
                 {% block primary %}
                     {% if invoice.State == 10 %}
-                        <button class="set-paid btn btn-sm btn-success" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#pay"><i class="fa fa-euro-sign" aria-hidden="true"></i>
-                                {{ 'action.setPaid'|trans }}
+                        <button class="set-paid btn btn-sm btn-success" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#pay" title="{{ 'action.setPaid'|trans }}"><i class="fa fa-euro-sign" aria-hidden="true"></i>
+                                <span class="btn-label">{{ 'action.setPaid'|trans }}</span>
                         </button>
-                        <button class="reject btn btn-sm btn-danger" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#reject"><i class="fa fa-times" aria-hidden="true"></i>
-                                {{ 'action.reject'|trans }}
+                        <button class="reject btn btn-sm btn-outline-danger row-action-secondary" type="button" name="id" value={{ invoice.id }} data-action="click->document-action#reject" title="{{ 'action.reject'|trans }}"><i class="fa fa-times" aria-hidden="true"></i>
+                                <span class="btn-label">{{ 'action.reject'|trans }}</span>
                         </button>
                     {% endif %}
                 {% endblock %}

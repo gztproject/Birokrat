@@ -1,169 +1,111 @@
-{{ form_start(form, {attr: {'data-controller': 'incoming-form'}}) }} 
-    <div class="invoice-document" id="IncomingInvoiceFormContainer"> 
-        
-        <div class="row">
-            <div class="col-sm-6">
-                <div class="mb-3">                    
-                        {{ form_label(form.issuer, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                        <div class='input-group'>
-                        {{ form_widget(form.issuer, {'attr': {'class': 'form-control'}}) }}                
-                    </div>
-                </div>            
-            </div>
-            <div class="col-sm-6">
-                <div class="mb-3">                    
-                        {{ form_label(form.number, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                        <div class='input-group'>
-                        {{ form_widget(form.number, {'attr': {'class': 'form-control'}}) }}                
-                    </div>
-                </div>
-            </div>     
-        </div> 
-       
-        <div class="row">
-            <div class="col-sm-6">
-                <div class="mb-3">
-                    {{ form_label(form.recepient, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.recepient, {'attr': {'class': 'form-control'}}) }}                
-                    </div>
-                </div>            
-            </div> 
-            <div class="col-sm-3">
-                <div class="mb-3">                   
-                        {{ form_label(form.dateOfIssue, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                         <div id="dateOfIssue" class='input-group'>
-                        {{ form_widget(form.dateOfIssue, {'attr': {'class': 'form-control'}}) }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="mb-3">                   
-                        {{ form_label(form.reference, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                         <div id="reference" class='input-group'>
-                        {{ form_widget(form.reference, {'attr': {'class': 'form-control'}}) }}                        
-                    </div>
-                </div>
-            </div>                  
+{% macro allocation_row(allocation) %}
+    <div class="row g-2 mb-2" data-collection-row>
+        <div class="col-sm-5">{{ form_widget(allocation.konto, {attr: {'aria-label': 'label.recievedIncomingInvoiceKonto'|trans}}) }}{{ form_errors(allocation.konto) }}</div>
+        <div class="col-sm-3">{{ form_widget(allocation.amount, {attr: {'aria-label': 'label.sum'|trans}}) }}{{ form_errors(allocation.amount) }}</div>
+        <div class="col-sm-3">{{ form_widget(allocation.note, {attr: {'aria-label': 'label.description'|trans}}) }}{{ form_errors(allocation.note) }}</div>
+        <div class="col-sm-1 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="collection#remove" aria-label="{{ 'action.remove_row'|trans }}" title="{{ 'action.remove_row'|trans }}">
+                <i class="fa fa-minus" aria-hidden="true"></i>
+            </button>
         </div>
-        
+    </div>
+{% endmacro %}
+{% import _self as rows %}
+
+{# A fresh form starts as "paid on the spot"; a submitted one keeps what was sent. #}
+{{ form_start(form, {attr: {
+    'data-controller': 'incoming-form',
+    'data-incoming-form-preset-value': form.vars.submitted ? 'false' : 'true',
+}}) }}
+    {{ form_errors(form) }}
+    <div id="IncomingInvoiceFormContainer">
         <div class="row">
-            <div class="col-sm-2">  
-                <div class="mb-3">                   
-                    {{ form_label(form.paidOnSpot, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div id="paidOnSpot" class='input-group'>
-                        {{ form_widget(form.paidOnSpot, {'attr': {'class': 'form-control'}}) }}                        
-                    </div>
-                </div>            
-            </div>
-            <div class="col-sm-4">  
-                <div id="paymentMethod" class="mb-3">                   
-                    {{ form_label(form.paymentMethod, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.paymentMethod, {'attr': {'class': 'form-control'}}) }}                        
-                    </div>
-                </div>              
-            </div>
-            <div class="col-sm-3">
-                <div id="dueInDays" class="mb-3">
-                    <label class='col-form-label-lg' for='invoice_dueInDays'>{{ 'label.dueInDays' | trans }}</label>
-                    <div class='input-group'>
-                        <input id='invoice_dueInDays' class='form-control' type='number'>
-                        
-                            <span class="input-group-text">{{ 'label.days' | trans }}</span>
-                        </div>                       
-                    </div>
+            {{ form_row(form.issuer, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+            {{ form_row(form.number, {row_attr: {class: 'col-md-3 mb-3'}}) }}
+            {{ form_row(form.reference, {row_attr: {class: 'col-md-3 mb-3'}}) }}
+        </div>
+
+        <div class="row">
+            {{ form_row(form.recepient, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+            {{ form_row(form.dateOfIssue, {row_attr: {class: 'col-md-3 mb-3'}, attr: {
+                'data-incoming-form-target': 'dateOfIssue',
+                'data-action': 'change->incoming-form#onIssueDateChange',
+            }}) }}
+            <div class="col-md-3 mb-3">
+                {{ form_label(form.price) }}
+                <div class="input-group">
+                    {{ form_widget(form.price) }}
+                    <span class="input-group-text">€</span>
                 </div>
-            </div>
-            <div class="col-sm-3">
-                <div id="dueDate" class="mb-3">                    
-                        {{ form_label(form.dueDate, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                        <div class='input-group'>
-                        {{ form_widget(form.dueDate, {'attr': {'class': 'form-control'}}) }}
-                        </div>
-                    </div>
-                </div>
+                {{ form_errors(form.price) }}
             </div>
         </div>
+
         <div class="row">
-            <div class="col-sm-6">
-                
+            {{ form_row(form.debitKonto, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+        </div>
+
+        <div class="row align-items-end">
+            <div class="col-md-3 mb-3">
+                {{ form_widget(form.paidOnSpot, {attr: {
+                    'data-incoming-form-target': 'paidOnSpot',
+                    'data-action': 'change->incoming-form#togglePaidOnSpot',
+                }}) }}
+                {{ form_errors(form.paidOnSpot) }}
             </div>
-            
-        </div>         
-       
-        <div class="row">
-            <div class="col-sm-7"> 
-                <div class="mb-3">                   
-                        {{ form_label(form.debitKonto, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                         <div id="debitKonto" class='input-group'>
-                        {{ form_widget(form.debitKonto, {'attr': {'class': 'form-control'}}) }}                        
-                    </div>
-                </div>               
+            {{ form_row(form.paymentMethod, {row_attr: {class: 'col-md-3 mb-3', 'data-incoming-form-target': 'paymentMethod'}}) }}
+            <div class="col-md-3 mb-3" data-incoming-form-target="dueInDaysWrap">
+                <label class="form-label" for="incoming_invoice_dueInDays">{{ 'label.dueInDays'|trans }}</label>
+                <div class="input-group">
+                    <input id="incoming_invoice_dueInDays" class="form-control" type="number" min="0" data-incoming-form-target="dueInDays" data-action="change->incoming-form#onDueInDaysChange">
+                    <span class="input-group-text">{{ 'label.days'|trans }}</span>
+                </div>
             </div>
-            <div class="col-sm-2">  
-                      
-            </div>            
-            <div class="col-sm-3">
-                <div class="mb-3">                    
-                    {{ form_label(form.price, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div id="price" class='input-group'>
-                        {{ form_widget(form.price, {'attr': {'class': 'form-control'}}) }}                     
-                    </div>
-                </div>  
+            {{ form_row(form.dueDate, {row_attr: {class: 'col-md-3 mb-3', 'data-incoming-form-target': 'dueDateWrap'}, attr: {
+                'data-incoming-form-target': 'dueDate',
+                'data-action': 'change->incoming-form#onDueDateChange',
+            }}) }}
+            <div class="col-md-3 mb-3">
+                {{ form_label(form.bankCost) }}
+                <div class="input-group">
+                    {{ form_widget(form.bankCost) }}
+                    <span class="input-group-text">€</span>
+                </div>
+                {{ form_errors(form.bankCost) }}
             </div>
         </div>
+
+        <fieldset class="mb-3" data-controller="collection" data-collection-min-rows-value="0">
+            <legend class="form-label fs-6">{{ 'label.allocations'|trans }}</legend>
+            <div class="form-text mt-0 mb-2">{{ 'help.allocations'|trans }}</div>
+            <div class="row g-2 mb-1 small text-secondary d-none d-sm-flex collection-head" aria-hidden="true">
+                <div class="col-sm-5">{{ 'label.recievedIncomingInvoiceKonto'|trans }}</div>
+                <div class="col-sm-3">{{ 'label.sum'|trans }}</div>
+                <div class="col-sm-3">{{ 'label.description'|trans }}</div>
+            </div>
+            <div data-collection-target="container" data-prototype="{{ rows.allocation_row(form.allocations.vars.prototype)|e('html_attr') }}">
+                {% for allocation in form.allocations %}
+                    {{ rows.allocation_row(allocation) }}
+                {% endfor %}
+            </div>
+            {{ form_errors(form.allocations) }}
+            <button type="button" class="btn btn-sm btn-outline-success" data-action="collection#add">
+                <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add_allocation'|trans }}
+            </button>
+        </fieldset>
+
         <div class="row">
-            <div class="col-sm-3">
-                <div class="mb-3">
-                    {{ form_label(form.bankCost, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div class='input-group'>
-                        {{ form_widget(form.bankCost, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-9">
-                <div class="mb-3" data-controller="collection" data-collection-min-rows-value="0">
-                    {{ form_label(form.allocations, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    <div data-collection-target="container" data-prototype="{{ ('<div class="row mb-2" data-collection-row>' ~ form_widget(form.allocations.vars.prototype) ~ '<div class="col-sm-1"><button type="button" class="btn btn-sm btn-danger" data-action="collection#remove"><i class="fa fa-minus"></i></button></div></div>')|e('html_attr') }}">
-                        {% for allocation in form.allocations %}
-                            <div class="row mb-2" data-collection-row>
-                                <div class="col-sm-5">{{ form_widget(allocation.konto, {'attr': {'class': 'form-control'}}) }}</div>
-                                <div class="col-sm-3">{{ form_widget(allocation.amount, {'attr': {'class': 'form-control'}}) }}</div>
-                                <div class="col-sm-3">{{ form_widget(allocation.note, {'attr': {'class': 'form-control'}}) }}</div>
-                                <div class="col-sm-1"><button type="button" class="btn btn-sm btn-danger" data-action="collection#remove"><i class="fa fa-minus"></i></button></div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                    <button type="button" class="btn btn-sm btn-success" data-action="collection#add">
-                        <i class="fa fa-plus"></i> {{ 'label.allocations'|trans }}
-                    </button>
-                </div>
-            </div>
+            {{ form_row(form.note, {row_attr: {class: 'col-md-8 mb-3'}}) }}
+            {{ form_row(form.scan, {row_attr: {class: 'col-md-4 mb-3'}, help: 'help.scan'}) }}
         </div>
-        <div class="row">
-            <div class="col-sm-8">
-                <div class="mb-3">
-                    {{ form_label(form.note, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    {{ form_widget(form.note, {'attr': {'class': 'form-control'}}) }}
-                </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="mb-3">
-                    {{ form_label(form.scan, null, {'label_attr': {'class': 'col-form-label-lg'}} ) }}
-                    {{ form_widget(form.scan, {'attr': {'class': 'form-control'}}) }}
-                </div>
-            </div>
-        </div>
-    
+    </div>
+
     {% if include_bottom_buttons|default(true) %}
         {{ include('dashboard/incomingInvoice/_form_actions.html.twig', {
-        button_label: button_label,
-        include_back_to_home_link: include_back_to_home_link,        
-    }, with_context = false) }}
+            button_label: button_label,
+            include_back_to_home_link: include_back_to_home_link,
+        }, with_context = false) }}
     {% endif %}
-    </div>
 
 {{ form_row(form._token) }}
 {{ form_end(form, {'render_rest': false}) }}

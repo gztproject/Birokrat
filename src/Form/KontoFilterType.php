@@ -36,8 +36,9 @@ class KontoFilterType extends AbstractType
         };
         
         $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($formModifier) {
-                $data = $event->getData()[0];
-                $class = $data;
+                // No konto classes yet: render the form with an empty category list.
+                $data = $event->getData();
+                $class = is_array($data) ? ($data[0] ?? null) : null;
                 $formModifier($event->getForm(), $class);
         });
         

@@ -21,26 +21,9 @@
 </div>
 {{ include('components/_infinite_list_end.html.twig') }}
 
-<div id="dateModal" class="modal fade" role="dialog" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">{{ 'label.date'|trans }}</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-            <form>
-                <label class="form-label" for="modalDate">{{ 'label.date'|trans }}</label>
-                {{ include('components/_sl_date.html.twig', { native: {
-                    id: 'modalDate',
-                    name: 'date',
-                }}) }}
-            </form>
-      </div>
-      <div class="modal-footer">
-        <button id="submitDate" type="submit" class="btn btn-success"><i class="fa fa-check" aria-hidden="true"></i> {{ 'action.OK'|trans }}</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'label.close'|trans }}</button>
-      </div>
-    </div>
-  </div>
-</div>
+{{ include('components/_date_modal.html.twig', {
+    title: 'title.book_lunchExpenses'|trans,
+    hint: 'help.book_lunchExpenses'|trans,
+    date_label: 'label.booking_date'|trans,
+    confirm_label: 'action.book'|trans,
+}, with_context = false) }}

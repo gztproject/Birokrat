@@ -40,8 +40,8 @@
                 {% embed 'components/_action_menu.html.twig' %}
                     {% block primary %}
                         {% if is_granted('ROLE_ADMIN') %}
-                        <a href="{{ path('transaction_edit', {'id': transaction.id}) }}" class="btn btn-sm btn-primary">
-                            <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
+                        <a href="{{ path('transaction_edit', {'id': transaction.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.edit'|trans }}">
+                            <i class="fa fa-edit" aria-hidden="true"></i> <span class="btn-label">{{ 'action.edit'|trans }}</span>
                         </a>
                         {% endif %}
                     {% endblock %}

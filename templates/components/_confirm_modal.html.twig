@@ -1,0 +1,25 @@
+{#
+    Confirmation dialog for forms marked data-confirmation (see confirm_controller.js).
+    title, body: translated texts; confirm_label: text of the confirming button.
+#}
+<div class="modal fade" id="{{ id|default('confirmationModal') }}" tabindex="-1" aria-labelledby="{{ id|default('confirmationModal') }}Title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="{{ id|default('confirmationModal') }}Title">{{ title }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'label.close'|trans }}"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">{{ body }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    {{ 'label.cancel'|trans }}
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal" data-action="confirm#confirm">
+                    <i class="fa fa-trash" aria-hidden="true"></i> {{ confirm_label }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

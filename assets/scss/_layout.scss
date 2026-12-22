@@ -295,6 +295,48 @@
     min-width: 10rem;
 }
 
+// One label-and-control pair in a filter bar; pairs sit side by side and wrap.
+.filter-field {
+    flex: 0 1 11rem;
+    min-width: 0;
+}
+
+.filter-field-wide {
+    flex-basis: 16rem;
+}
+
+.filter-field-narrow {
+    flex-basis: 7rem;
+}
+
+.filter-field-narrow .form-select {
+    min-width: 0;
+}
+
+.filter-field-actions,
+.filter-field-checks {
+    flex: 0 0 auto;
+}
+
+.filter-field-checks {
+    border: 0;
+    min-height: calc(1.5em + 0.75rem + 2px);
+    padding: 0;
+}
+
+.filter-field-checks legend {
+    float: none;
+    width: auto;
+}
+
+@media (max-width: 575.98px) {
+    .filter-field,
+    .filter-field-wide,
+    .filter-field-narrow {
+        flex: 1 1 100%;
+    }
+}
+
 .form-actions-sticky {
     background-color: var(--app-surface);
     border-top: 1px solid var(--app-border);
@@ -499,6 +541,12 @@
     width: 100%;
 }
 
+// An empty list has one cell spanning every column, the hidden ones included; with a
+// fixed layout those would keep a share of the width and the header would stop short.
+.dashboard-widget .table:has(td.empty-state) {
+    table-layout: auto;
+}
+
 .dashboard-widget .table .d-md-table-cell,
 .dashboard-widget .table .d-lg-table-cell {
     display: none !important;
@@ -519,30 +567,30 @@
     height: var(--dashboard-row-height);
 }
 
+// Dates, amounts and the action buttons keep a fixed width so they are never cut off;
+// the number and the party share what is left and shorten with an ellipsis.
 .dashboard-widget .col-number {
-    width: 22%;
+    text-overflow: ellipsis;
 }
 
 .dashboard-widget .col-date {
-    width: 18%;
+    width: 6.25rem;
 }
 
 .dashboard-widget .col-party {
     text-overflow: ellipsis;
-    width: 24%;
 }
 
 .dashboard-widget .col-doc {
     text-overflow: ellipsis;
-    width: 46%;
 }
 
 .dashboard-widget .col-sum {
-    width: 14%;
+    width: 6.75rem;
 }
 
 .dashboard-widget .col-actions {
-    width: 22%;
+    width: 5.5rem;
 }
 
 .dashboard-widget .col-number .status-badge {
@@ -580,6 +628,28 @@
 .dashboard-widget .item-actions {
     flex-wrap: nowrap;
     justify-content: flex-end;
+}
+
+// A widget row has room for the next step only: the buttons shrink to their icon
+// (the text stays for screen readers) and editing or cancelling happens on the
+// document itself, one click away.
+.dashboard-widget .item-actions .btn-label {
+    @include visually-hidden;
+}
+
+.dashboard-widget .item-actions > .row-action-secondary {
+    display: none;
+}
+
+// In a narrow widget the party gives way before anything gets cut off.
+.dashboard-widget {
+    container-type: inline-size;
+}
+
+@container (max-width: 27rem) {
+    .dashboard-widget .col-party {
+        display: none;
+    }
 }
 
 .dashboard-widget .item-actions .dropdown-toggle {

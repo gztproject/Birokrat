@@ -7,4 +7,4 @@
 {% set native_input %}
 <input type="date"{% for name, value in native %} {{ name }}="{{ value|e('html_attr') }}"{% endfor %}>
 {% endset %}
-{{ include('components/_sl_date_field.html.twig', { native_input: native_input }) }}
+{{ include('components/_sl_date_field.html.twig', { native_input: native_input, display_label: display_label|default(null) }) }}

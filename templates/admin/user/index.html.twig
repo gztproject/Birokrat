@@ -4,9 +4,9 @@
 
 {% block toolbar %}
     {{ include('components/_page_header.html.twig', {
-        title: 'title.list.user'|trans,
+        title: 'title.user_list'|trans,
         action_url: path('admin_user_new'),
-        action_label: 'action.create.user'|trans
+        action_label: 'action.add.user'|trans
     }) }}
 {% endblock %}
 

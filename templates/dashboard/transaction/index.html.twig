@@ -22,11 +22,12 @@
 
 {% block main %}
     <div class="bs-component">
+        {# The single-transaction view reuses this page without last_page: it has just the one page. #}
         {{ include('dashboard/transaction/_table.html.twig', {
                 transactions: pagination,
                 infinite: true,
                 page: pagination.currentPageNumber,
-                last_page: last_page,
+                last_page: last_page|default(1),
             }, with_context = false) }}
     </div>
 {% endblock %}

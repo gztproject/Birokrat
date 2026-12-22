@@ -209,6 +209,32 @@
     cursor: pointer;
 }
 
+// The document number opens the document: a real link, so it works from the keyboard too.
+a.doc-number {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a.doc-number:hover,
+a.doc-number:focus-visible {
+    text-decoration: underline;
+}
+
+.travel-stop-order {
+    width: 5rem;
+}
+
+// Column headings of a row collection make no sense while it has no rows.
+fieldset:not(:has([data-collection-row])) .collection-head {
+    display: none !important;
+}
+
+fieldset > legend.form-label {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
 .env-badge {
     background-color: var(--bs-danger);
     border-radius: $border-radius-sm;
