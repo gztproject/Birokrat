@@ -19,13 +19,15 @@ use App\Entity\Settings\MissingOrganizationSettingsException;
 use App\Service\Organization\MissingOrganizationSettingsNotice;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Form\FormError;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 
 class IncomingInvoiceCommandController extends AbstractController
 {    
        
     #[Route(path: "/dashboard/incomingInvoice/new", methods: ["GET", "POST"], name: "incomingInvoice_new")]
-    public function new(Request $request, ManagerRegistry $doctrine, BankFeeFactory $bankFees, MissingOrganizationSettingsNotice $settingsNotice): Response
+    public function new(Request $request, ManagerRegistry $doctrine, BankFeeFactory $bankFees, MissingOrganizationSettingsNotice $settingsNotice, TranslatorInterface $translator): Response
     {
     	$c = new CreateIncomingInvoiceCommand();
     	
@@ -36,6 +38,20 @@ class IncomingInvoiceCommandController extends AbstractController
     	$form->handleRequest($request);
     	$missingSettings = null;
 
+    	if ($form->isSubmitted()) {
+    		// Paid on receipt is booked straight to cash or the bank account, so it has to say which.
+    		if ($c->paidOnSpot && $c->paymentMethod === null) {
+    			$form->get('paymentMethod')->addError(new FormError($translator->trans('Choose a payment method.', [], 'validators')));
+    		}
+    		// The form hides the due date for an invoice paid on receipt: it fell due the day it was issued.
+    		if ($c->dueDate === null && $c->paidOnSpot && $c->dateOfIssue instanceof \DateTimeInterface) {
+    			$c->dueDate = \DateTime::createFromInterface($c->dateOfIssue);
+    		}
+    		if ($c->dueDate === null && !$c->paidOnSpot) {
+    			$form->get('dueDate')->addError(new FormError($translator->trans('Enter a due date.', [], 'validators')));
+    		}
+    	}
+    	
     	if ($form->isSubmitted() && $form->isValid()) {
     		$c->scanFilename = $this->storeIncomingInvoiceScan($form->get('scan')->getData());
     		try {

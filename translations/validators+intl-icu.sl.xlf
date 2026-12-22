@@ -46,6 +46,14 @@
                 <source>The password fields must match.</source>
                 <target>Gesli se ne ujemata.</target>
             </trans-unit>
+            <trans-unit id="payment_method_required">
+                <source>Choose a payment method.</source>
+                <target>Izberite način plačila.</target>
+            </trans-unit>
+            <trans-unit id="due_date_required">
+                <source>Enter a due date.</source>
+                <target>Vnesite rok plačila.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

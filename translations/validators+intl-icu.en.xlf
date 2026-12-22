@@ -46,6 +46,14 @@
                 <source>The password fields must match.</source>
                 <target>The passwords do not match.</target>
             </trans-unit>
+            <trans-unit id="payment_method_required">
+                <source>Choose a payment method.</source>
+                <target>Choose a payment method.</target>
+            </trans-unit>
+            <trans-unit id="due_date_required">
+                <source>Enter a due date.</source>
+                <target>Enter a due date.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>
