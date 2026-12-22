@@ -44,7 +44,13 @@ export default class extends Controller {
         this.syncLinkedDates();
         this.recalculate();
         this.refreshNumber();
-        this.refreshDueInDays();
+        if (this.hasDueDateTarget && this.dueDateTarget.value) {
+            // A draft opened for editing, or a form shown again, already has its due date.
+            // Show its term; fetching the issuer's default here would overwrite the date.
+            this.onDueDateChange();
+        } else {
+            this.refreshDueInDays();
+        }
         if (this.hasItemsTarget && this.itemsTarget.querySelectorAll('tr.invoice-item').length === 0) {
             this.addItem();
         }
