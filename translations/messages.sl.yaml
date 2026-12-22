@@ -53,7 +53,13 @@ title:
   reject_invoice: "Zavrnitev računa"
   travelExpense: "Potni strošek"
 
+delete_organization_modal:
+  body: "NEVARNO! Ali res želite izbrisati organizacijo?"
+  title: "Brisanje organizacije"
+
 label:
+  delete_organization: "Izbriši organizacijo"
+  organizationData: "Organizacija"
   create:
     transaction: Ustvari transakcijo
   update:
@@ -250,6 +256,7 @@ lunchExpense:
   no_lunchExpenses_found: "Ne najdem nobenega stroška prehrane."
 
 organization:
+  no_organizations_found: "Ne najdem nobene organizacije."
   deleted_successfully: "Organizacija je izbrisana."
   updated_successfully: "Organizacija je shranjena."
   settings_missing:

@@ -223,7 +223,13 @@ invoice:
 konto:
   no_kontos_found: "No accounts found."
 
+delete_organization_modal:
+  body: "Warning: do you really want to delete this organization?"
+  title: "Delete organization"
+
 label:
+  delete_organization: "Delete organization"
+  organizationData: "Organization"
   "no.": "no."
   SendInvoiceHeader: "Send invoice by e-mail"
   a2: "A2 code"
@@ -409,6 +415,7 @@ lunchExpense:
   no_lunchExpenses_found: "No meal expenses found."
 
 organization:
+  no_organizations_found: "No organizations found."
   deleted_successfully: "The organization was deleted."
   updated_successfully: "The organization was saved."
   settings_missing:
