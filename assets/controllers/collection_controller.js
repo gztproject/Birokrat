@@ -10,8 +10,7 @@ export default class extends Controller {
     };
 
     connect() {
-        const existing = this.rows().length;
-        this.containerTarget.dataset.index = String(existing);
+        this.containerTarget.dataset.index = String(this.nextIndex());
         while (this.rows().length < this.minRowsValue) {
             this.add();
         }
@@ -48,6 +47,30 @@ export default class extends Controller {
 
     rows() {
         return this.containerTarget.querySelectorAll('[data-collection-row]');
+    }
+
+    /**
+     * One past the highest index already in use. A form shown again keeps the keys it was
+     * submitted with, so after a row was removed they have gaps (0, 2): counting the rows
+     * would hand out 2 again and the new row would overwrite the existing one on submit.
+     */
+    nextIndex() {
+        const marker = this.prototypeNameValue;
+        const sample = this.containerTarget.dataset.prototype?.match(/name="([^"]*)"/)?.[1] ?? '';
+        const prefix = sample.includes(marker) ? sample.slice(0, sample.indexOf(marker)) : null;
+        let next = this.rows().length;
+        if (prefix === null) {
+            return next;
+        }
+        this.containerTarget.querySelectorAll('[name]').forEach((field) => {
+            if (field.name.startsWith(prefix)) {
+                const index = Number.parseInt(field.name.slice(prefix.length), 10);
+                if (Number.isInteger(index) && index >= next) {
+                    next = index + 1;
+                }
+            }
+        });
+        return next;
     }
 
     renumber() {
