@@ -27,9 +27,7 @@ class LunchExpenseQueryController extends AbstractController
 		$pagination = $list->paginate($paginator, $queryBuilder, $request);
 
 		if ($list->isPartial($request)) {
-			return $list->json($pagination, 'dashboard/lunchExpense/_rows.html.twig', 'dashboard/lunchExpense/_cards.html.twig', 'lunchExpenses', [
-				'ShowCBs' => true,
-			]);
+			return $list->json($pagination, 'dashboard/lunchExpense/_rows.html.twig', 'dashboard/lunchExpense/_cards.html.twig', 'lunchExpenses');
 		}
 
     	return $this->render('dashboard/lunchExpense/index.html.twig', [
@@ -46,9 +44,7 @@ class LunchExpenseQueryController extends AbstractController
     	$pagination = $list->paginate($paginator, $lunchExpenseBundle->getLunchExpenses(), $request);
 
     	if ($list->isPartial($request)) {
-    		return $list->json($pagination, 'dashboard/lunchExpense/_rows.html.twig', 'dashboard/lunchExpense/_cards.html.twig', 'lunchExpenses', [
-    			'ShowCBs' => true,
-    		]);
+    		return $list->json($pagination, 'dashboard/lunchExpense/_rows.html.twig', 'dashboard/lunchExpense/_cards.html.twig', 'lunchExpenses');
     	}
 
     	return $this->render('dashboard/lunchExpense/index.html.twig', [

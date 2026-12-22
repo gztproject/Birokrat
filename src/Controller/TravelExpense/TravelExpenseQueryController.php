@@ -30,9 +30,7 @@ class TravelExpenseQueryController extends AbstractController
 		$pagination = $list->paginate($paginator, $queryBuilder, $request);
 
 		if ($list->isPartial($request)) {
-			return $list->json($pagination, 'dashboard/travelExpense/_rows.html.twig', 'dashboard/travelExpense/_cards.html.twig', 'travelExpenses', [
-				'ShowCBs' => true,
-			]);
+			return $list->json($pagination, 'dashboard/travelExpense/_rows.html.twig', 'dashboard/travelExpense/_cards.html.twig', 'travelExpenses');
 		}
 
     	return $this->render('dashboard/travelExpense/index.html.twig', [
@@ -59,9 +57,7 @@ class TravelExpenseQueryController extends AbstractController
     	$pagination = $list->paginate($paginator, $travelExpenseBundle->getTravelExpenses(), $request);
 
     	if ($list->isPartial($request)) {
-    		return $list->json($pagination, 'dashboard/travelExpense/_rows.html.twig', 'dashboard/travelExpense/_cards.html.twig', 'travelExpenses', [
-    			'ShowCBs' => true,
-    		]);
+    		return $list->json($pagination, 'dashboard/travelExpense/_rows.html.twig', 'dashboard/travelExpense/_cards.html.twig', 'travelExpenses');
     	}
 
     	return $this->render('dashboard/travelExpense/index.html.twig', [
