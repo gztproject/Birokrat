@@ -31,3 +31,9 @@
         {% if current.priorResults != 0 %}{{ 'statement.result.prior'|trans({'%amount%': current.priorResults|money_amount}) }}{% endif %}
     </p>
 {% endif %}
+<p class="d-print-none">
+    <a href="{{ path('report_ajpes_xml', app.request.query.all) }}" class="btn btn-primary" data-export="ajpes">
+        {{ 'statement.ajpes.export'|trans }}
+    </a>
+    <span class="text-muted small">{{ 'statement.ajpes.export_help'|trans }}</span>
+</p>

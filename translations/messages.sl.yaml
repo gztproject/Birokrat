@@ -313,6 +313,14 @@ statement:
     computed: "Podjetnikov dohodek (AOP 070/071) je izračunan iz prihodkov in odhodkov tekočega leta: %amount% €."
     booked: "Že knjižen izid na kontih skupin 80, 82, 89 in 93: %amount% €."
     prior: "Izidi prejšnjih let, ki niso bili preknjiženi, so prišteti k AOP 060: %amount% €."
+  ajpes:
+    export: "Izvozi XML za AJPES"
+    export_help: "Letno poročilo za izbrano poslovno leto (bilanca stanja in izkaz poslovnega izida). Datoteko uvozite na portalu AJPES, tam jo dopolnite in oddate. Birokrat ničesar ne odda."
+    refused:
+      period: "Izvoz za AJPES ni mogoč: izberite obdobje z začetkom in koncem v istem koledarskem letu."
+      subject: "Izvoz za AJPES ni mogoč: izberite organizacijo z vpisano matično številko (ali več organizacij z isto matično številko)."
+      registration_number: "Izvoz za AJPES ni mogoč: matična številka mora imeti od 7 do 10 števk."
+      unexplained: "Izvoz za AJPES ni mogoč: bilanca ni uravnotežena ali pa imajo konti brez postavke stanje. Najprej odpravite opozorila spodaj."
 
 statistics:
   empty: "V glavni knjigi še ni knjižb, iz katerih bi lahko prikazali statistiko."
