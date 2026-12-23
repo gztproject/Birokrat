@@ -1,6 +1,8 @@
 import { Controller } from '@hotwired/stimulus';
+import { nextCollectionIndex } from '../js/common/collection-index';
 import { formatPrice, parseAmount } from '../js/common/format';
 import { notify, uiMessage } from '../js/common/modal-action';
+import { moveRow, startRowDrag } from '../js/common/row-drag';
 
 function daysBetween(fromValue, toValue) {
     if (!fromValue || !toValue) {
@@ -37,13 +39,20 @@ export default class extends Controller {
         'discount',
         'total',
         'addButton',
+        'handleTemplate',
     ];
 
     connect() {
         this.syncLinkedDates();
         this.recalculate();
         this.refreshNumber();
-        this.refreshDueInDays();
+        if (this.hasDueDateTarget && this.dueDateTarget.value) {
+            // A draft opened for editing, or a form shown again, already has its due date.
+            // Show its term; fetching the issuer's default here would overwrite the date.
+            this.onDueDateChange();
+        } else {
+            this.refreshDueInDays();
+        }
         if (this.hasItemsTarget && this.itemsTarget.querySelectorAll('tr.invoice-item').length === 0) {
             this.addItem();
         }
@@ -135,11 +144,14 @@ export default class extends Controller {
         if (!prototype) {
             return;
         }
-        const index = Number(this.itemsTarget.dataset.index || this.itemsTarget.querySelectorAll('tr.invoice-item').length);
+        // Not the row count: a form shown again after a line was removed has gaps in its keys.
+        const names = [...this.itemsTarget.querySelectorAll('[name]')].map((field) => field.name);
+        const index = nextCollectionIndex(names, prototype, '__name__', this.itemsTarget.querySelectorAll('tr.invoice-item').length);
         const html = prototype.replaceAll('__name__', String(index));
         const fields = this.extractItemFields(html, index);
         const wrapper = document.createElement('tbody');
         wrapper.innerHTML = `<tr class="invoice-item invoice-item-tr-${index}">
+            ${this.hasHandleTemplateTarget ? this.handleTemplateTarget.innerHTML : ''}
             <td class="codeInput">${fields.code}</td>
             <td class="nameInput">${fields.name}</td>
             <td class="quantityInput">${fields.quantity}</td>
@@ -150,7 +162,6 @@ export default class extends Controller {
             <td class="removeBtn"><button type="button" class="btn btn-sm btn-danger" data-action="invoice-form#removeItem"><i class="fa fa-minus" aria-hidden="true"></i></button></td>
         </tr>`;
         const row = wrapper.firstElementChild;
-        this.itemsTarget.dataset.index = String(index + 1);
         this.itemsTarget.append(row);
         const code = row.querySelector('[id$="_code"]');
         const quantity = row.querySelector('[id$="_quantity"]');
@@ -200,6 +211,23 @@ export default class extends Controller {
         }
         event.currentTarget.closest('tr').remove();
         this.recalculate();
+    }
+
+    startDrag(event) {
+        startRowDrag(event, event.currentTarget.closest('tr'), () => this.recalculate());
+    }
+
+    moveItem(event) {
+        const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+        if (!direction) {
+            return;
+        }
+        event.preventDefault();
+        const row = event.currentTarget.closest('tr');
+        if (moveRow(row, direction)) {
+            this.recalculate();
+            row.scrollIntoView({ block: 'nearest' });
+        }
     }
 
     recalculate() {

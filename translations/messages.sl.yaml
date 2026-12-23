@@ -149,6 +149,7 @@ action:
   book: "Poknjiži"
   cancel_invoice: "Prekliči račun"
   confirm: "Potrdi"
+  move_row: "Premakni vrstico (povleci ali uporabi puščici gor in dol)"
   open_calendar: "Odpri koledar"
   remove_row: "Odstrani vrstico"
   remove_stop: "Odstrani postanek"
