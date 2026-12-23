@@ -1,6 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 
-const STEPS = ['requirements', 'fetch', 'checkout', 'composer', 'frontend', 'uploads', 'migrate', 'cache'];
+const STEPS = ['requirements', 'fetch', 'preflight', 'checkout', 'composer', 'frontend', 'uploads', 'migrate', 'cache'];
 
 export default class extends Controller {
     static targets = [
@@ -25,6 +25,7 @@ export default class extends Controller {
         'progressBar',
         'progressLabel',
         'runningNotice',
+        'result',
         'log',
         'reloadButton',
         'retryButton',
@@ -37,12 +38,21 @@ export default class extends Controller {
         token: String,
         checkFailed: String,
         startFailed: String,
+        startFailedStatus: String,
+        startFailedHint: String,
+        startFailedForbidden: String,
         alreadyRunning: String,
         connectionLost: String,
         confirm: String,
         upToDate: String,
         none: String,
         available: String,
+        rollingBack: String,
+        resultUnchanged: String,
+        resultRolledBack: String,
+        resultRollbackFailed: String,
+        resultMigrations: String,
+        resultUploads: String,
     };
 
     connect() {
@@ -50,6 +60,7 @@ export default class extends Controller {
         this.outcome = 'idle';
         this.canStart = false;
         this.currentStep = null;
+        this.installedVersion = '';
         this.onLeave = (event) => {
             if (!this.running) {
                 return;
@@ -262,8 +273,10 @@ export default class extends Controller {
             item.dataset.state = 'pending';
         });
         this.progressBarTarget.classList.add('progress-bar-animated', 'progress-bar-striped');
-        this.progressBarTarget.classList.remove('bg-danger', 'bg-success');
+        this.progressBarTarget.classList.remove('bg-danger', 'bg-success', 'bg-warning');
         this.runningNoticeTarget.hidden = false;
+        this.resultTarget.hidden = true;
+        this.resultTarget.replaceChildren();
         this.setProgress(0, '');
     }
 
@@ -275,6 +288,7 @@ export default class extends Controller {
         this.progressBarTarget.textContent = text;
         this.progressBarTarget.setAttribute('aria-valuenow', String(value));
         this.progressLabelTarget.textContent = message || '';
+        this.progressLabelTarget.hidden = !message;
     }
 
     markStep(step, failed = false) {
@@ -315,17 +329,88 @@ export default class extends Controller {
         this.outcome = 'failed';
         this.markStep(this.currentStep, true);
         this.appendLog(message);
-        this.progressBarTarget.classList.remove('progress-bar-animated');
+        this.showResult(String(message).split('\n'), 'danger');
+        this.progressBarTarget.classList.remove('progress-bar-animated', 'bg-warning');
         this.progressBarTarget.classList.add('bg-danger');
         this.runningNoticeTarget.hidden = true;
+    }
+
+    // The outcome in words, above the log: one paragraph per line.
+    showResult(lines, level) {
+        const paragraphs = lines.filter((line) => line && line.trim() !== '').map((line) => {
+            const paragraph = document.createElement('p');
+            paragraph.textContent = line;
+            return paragraph;
+        });
+        this.resultTarget.replaceChildren(...paragraphs);
+        this.resultTarget.classList.remove('alert-danger', 'alert-warning');
+        this.resultTarget.classList.add(`alert-${level}`);
+        this.resultTarget.hidden = paragraphs.length === 0;
+    }
+
+    stepLabel(step) {
+        const item = step ? this.element.querySelector(`[data-step="${CSS.escape(step)}"]`) : null;
+        return item ? item.textContent.trim() : (step || '');
+    }
+
+    // What Update.sh reported about a run that did not install the release.
+    // Empty when it reported nothing, as a script from an older release does.
+    describeResult(event) {
+        const templates = {
+            unchanged: this.resultUnchangedValue,
+            rolled_back: this.resultRolledBackValue,
+            rollback_failed: this.resultRollbackFailedValue,
+        };
+        const template = templates[event.outcome];
+        if (!template) {
+            return [];
+        }
+
+        const lines = [template
+            .replaceAll('__STEP__', this.stepLabel(event.step))
+            .replaceAll('__VERSION__', this.installedVersion)];
+        const flags = Array.isArray(event.flags) ? event.flags : [];
+        if (flags.includes('migrations')) {
+            lines.push(this.resultMigrationsValue);
+        }
+        if (flags.includes('uploads')) {
+            lines.push(this.resultUploadsValue);
+        }
+        if (event.detail) {
+            lines.push(event.detail);
+        }
+
+        return lines;
+    }
+
+    // POST /admin/update answered with an error instead of a stream.
+    startError(status) {
+        const lines = [(this.startFailedStatusValue || this.startFailedValue).replaceAll('__STATUS__', String(status))];
+        if (status >= 500) {
+            lines.push(this.startFailedHintValue);
+        } else if (status === 401 || status === 403) {
+            lines.push(this.startFailedForbiddenValue);
+        }
+
+        return lines.filter(Boolean).join('\n');
     }
 
     handleEvent(event) {
         switch (event.type) {
         case 'meta':
+            this.installedVersion = event.currentVersion || '';
             this.appendLog(`Updating from ${event.currentVersion} to ${event.targetVersion}.`);
             break;
         case 'progress':
+            if (event.step === 'rollback') {
+                // A step failed and the script is restoring the previous
+                // release: keep that step marked, the bar turns to a warning.
+                this.markStep(this.currentStep, true);
+                this.progressBarTarget.classList.add('bg-warning');
+                this.setProgress(event.progress, this.rollingBackValue || event.message);
+                this.appendLog(event.message);
+                break;
+            }
             this.markStep(event.step);
             this.setProgress(event.progress, event.message);
             break;
@@ -340,10 +425,22 @@ export default class extends Controller {
             this.progressBarTarget.classList.add('bg-success');
             this.runningNoticeTarget.hidden = true;
             break;
-        case 'failed':
+        case 'failed': {
+            const lines = this.describeResult(event);
+            if (event.step) {
+                this.currentStep = event.step;
+            }
             this.fail(event.message || this.startFailedValue);
-            this.setProgress(event.progress, event.message);
+            // The words are in the result box; the line under the bar would
+            // only repeat them.
+            this.setProgress(event.progress, '');
+            if (lines.length > 0) {
+                // The server still runs a whole release unless the rollback
+                // itself failed.
+                this.showResult(lines, event.outcome === 'rollback_failed' ? 'danger' : 'warning');
+            }
             break;
+        }
         default:
             this.appendLog(JSON.stringify(event));
             break;
@@ -366,7 +463,13 @@ export default class extends Controller {
         }
 
         if (!response.ok) {
-            throw new Error(this.startFailedValue);
+            throw new Error(this.startError(response.status));
+        }
+
+        if (response.redirected || !(response.headers.get('Content-Type') || '').includes('ndjson')) {
+            // Not the update stream: most likely the login page after the
+            // session ended.
+            throw new Error([this.startFailedValue, this.startFailedForbiddenValue].filter(Boolean).join('\n'));
         }
 
         if (!response.body || typeof response.body.getReader !== 'function') {

@@ -114,6 +114,9 @@ update:
   checkAgain: Check again
   start: Start update
   startFailed: The update could not be started.
+  startFailedStatus: "The update could not be started: the server answered with HTTP %status%."
+  startFailedHint: "The installation may be incomplete, for example after an interrupted update. Finish the update on the server from the shell: sudo -u www-data -H bash Update.sh"
+  startFailedForbidden: Your session may have ended. Reload the page, sign in again and retry.
   alreadyRunning: Another update is already running. Wait for it to finish, then check again.
   connectionLost: The connection to the server ended before the update reported a result. Reload the page in a minute to see which version is installed.
   confirm: "Install version %version% now? Birokrat is unavailable while the update runs."
@@ -125,9 +128,17 @@ update:
   prodOnly: Updates can only be started in production.
   reload: Load the new version
   retry: Try again
+  rollingBack: A step failed. Returning to the installed version…
+  result:
+    unchanged: "The update did not start and nothing was changed. Birokrat is still running version %version%."
+    rolledBack: "The update failed at the step “%step%” and was rolled back. Birokrat is running version %version% again."
+    rollbackFailed: "The update failed at the step “%step%” and the rollback could not be completed. The installation may be incomplete. Repair it on the server from the shell with Update.sh; the log says what is left to do."
+    migrations: Database migrations of the new version may already have run. They were not reverted, so the database may no longer match the installed version.
+    uploads: Uploaded documents were moved out of the public web directory and stay in their new place.
   step:
     requirements: Check requirements
     fetch: Fetch tags
+    preflight: Check that this server can run the release
     checkout: Check out the release
     composer: Install PHP dependencies
     frontend: Build the frontend
