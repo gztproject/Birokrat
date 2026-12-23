@@ -160,6 +160,7 @@ body:
     userModal: Ali ste prepričani da želite izbrisati uporabnika?
 
 menu:
+  statistics: Statistika
   list:
     invoices: Seznam računov
   home: Domov
@@ -312,3 +313,46 @@ statement:
     computed: "Podjetnikov dohodek (AOP 070/071) je izračunan iz prihodkov in odhodkov tekočega leta: %amount% €."
     booked: "Že knjižen izid na kontih skupin 80, 82, 89 in 93: %amount% €."
     prior: "Izidi prejšnjih let, ki niso bili preknjiženi, so prišteti k AOP 060: %amount% €."
+
+statistics:
+  empty: "V glavni knjigi še ni knjižb, iz katerih bi lahko prikazali statistiko."
+  years: "Prikazana leta"
+  view: "Pogled"
+  granularity: "Obdobje"
+  by_month: "Po mesecih"
+  by_quarter: "Po četrtletjih"
+  quarter_prefix: "Q"
+  revenue: "Prihodki"
+  expenses: "Odhodki"
+  result: "Izid"
+  source: "Prihodki, odhodki in izid so iz glavne knjige (razreda 4 in 7), kot v izkazu poslovnega izida. Stranke so iz izdanih in plačanih računov po datumu izdaje."
+  mode:
+    compare: "Primerjava let"
+    timeline: "Večletna časovnica"
+  tile:
+    average: "Povprečje na leto"
+    growth: "Rast na leto"
+    growth_needs_years: "Izberite vsaj dve zaključeni leti"
+    best_month: "Najboljši mesec"
+    best_quarter: "Najboljše četrtletje"
+    year_to_date: "Leto %year% še teče"
+  chart:
+    compare_title: "Prihodki, leta drugo ob drugem"
+    timeline_title: "Prihodki"
+    monthly_revenue: "Mesečni prihodki"
+    quarterly_revenue: "Četrtletni prihodki"
+    rolling_average: "Drseče letno povprečje"
+    aria: "Črtni grafikon prihodkov po mesecih ali četrtletjih za izbrana leta. Letni zneski so v tabeli spodaj."
+  yearly:
+    title: "Prihodki, odhodki in izid po letih"
+    aria: "Stolpčni grafikon prihodkov, odhodkov in izida po letih. Zneski so v tabeli spodaj."
+  clients:
+    title: "Stranke po fakturiranem znesku"
+    largest: "Največja stranka: %share% fakturiranega zneska"
+    others: "Ostalih %count%"
+    none: "Za izbrana leta ni izdanih računov."
+  limit:
+    title: "Meja normiranih odhodkov %year%"
+    used: "%revenue% € od %limit% €"
+    band: "%percent% % odhodkov do %upTo% € prihodkov."
+    above: "Prihodki nad mejo ne prinašajo normiranih odhodkov."
