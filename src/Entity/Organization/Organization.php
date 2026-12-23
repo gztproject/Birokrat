@@ -51,6 +51,8 @@ class Organization extends LegalEntityBase
     		$this->accountNumber = $c->accountNumber;
     	if($c->bic)
     		$this->bic = $c->bic;    
+    	if($c->registrationNumber)
+    		$this->registrationNumber = $c->registrationNumber;
     	
     	$this->organizationSettings = $this->CreateOrganizationSettings(new CreateOrganizationSettingsCommand(), $user);
     }
@@ -87,6 +89,8 @@ class Organization extends LegalEntityBase
     		$this->accountNumber = $c->accountNumber;
     	if($c->bic != null && $c->bic != $this->bic)
     		$this->bic = $c->bic;
+    	if($c->registrationNumber != null && $c->registrationNumber != $this->registrationNumber)
+    		$this->registrationNumber = $c->registrationNumber;
     	
     	//ToDo: Updating OrganizationSettings
     	$ck = null;

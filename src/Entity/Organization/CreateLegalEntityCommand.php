@@ -9,6 +9,7 @@ class CreateLegalEntityCommand
     public $shortName;
     public $taxNumber;
     public $taxable;
+    public $registrationNumber;
     public $address;
     public $www;
     public $email;

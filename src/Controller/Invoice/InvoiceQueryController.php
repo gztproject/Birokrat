@@ -21,6 +21,10 @@ use App\Entity\Invoice\InvoicePdfFactory;
 use App\Http\InfiniteListResponder;
 use App\Security\OrganizationVoter;
 use App\Security\OrganizationMemberVoter;
+use App\Entity\Invoice\Enumerators\States;
+use App\Service\Invoice\EslogExportException;
+use App\Service\Invoice\EslogInvoiceWriter;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class InvoiceQueryController extends AbstractController
 {    
@@ -159,6 +163,31 @@ class InvoiceQueryController extends AbstractController
     		'Content-Type' => 'application/pdf',
     		'Content-Disposition' => 'inline; filename="invoice.pdf"',
     	]);
+    }
+    
+    /**
+     * The issued invoice as an e-SLOG 2.0 e-invoice, to be handed to whoever delivers it.
+     */
+    #[Route(path: "/dashboard/invoice/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}/eslog", methods: ["GET"], name: "invoice_eslog")]
+    public function getEslog(Invoice $invoice, EslogInvoiceWriter $writer): Response
+    {
+    	$this->denyAccessUnlessGranted(OrganizationMemberVoter::MEMBER, $invoice);
+    	if (!in_array($invoice->getState(), [States::issued, States::paid], true)) {
+    		throw $this->createNotFoundException();
+    	}
+
+    	try {
+    		$xml = $writer->write($invoice);
+    	} catch (EslogExportException $e) {
+    		$this->addFlash('warning', $e->getMessage());
+
+    		return $this->redirectToRoute('invoice_show', ['id' => $invoice->getId()]);
+    	}
+
+    	$response = new Response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    	$response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, EslogInvoiceWriter::fileName($invoice)));
+
+    	return $response;
     }
     
     #[Route(path: "/dashboard/invoice/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}/print", methods: ["GET"], name: "invoice_print")]

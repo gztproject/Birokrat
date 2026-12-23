@@ -24,7 +24,7 @@ class AddressController extends AbstractController
     	if ($form->isSubmitted() && $form->isValid()) {
     		$adr = $doctrine->getRepository(Address::class)->findOneBy(['line1'=>$c->line1]);
     		
-    		if($adr != null && $adr->getLine2() == $c->line2 && $adr->getPost() == $c->post)
+    		if($adr != null && $adr->getLine2() == $c->line2 && $adr->getPost() === $c->post)
     		{
     			return new JsonResponse(array(array('status'=>'error','data'=>'This address already exists.')));
     		}
