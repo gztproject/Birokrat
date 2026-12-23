@@ -1,7 +1,7 @@
 <?php 
 namespace App\Form\TravelExpense;
 
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use App\Form\Geography\PostChoiceType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -18,11 +18,9 @@ class TravelStopType extends AbstractType
       			'label' => false,
         		'attr' => ['class' => 'form-control StopOrder'],
         	))
-            ->add('post', EntityType::class, array(
-           		'class' => Post::class,
-                'choice_label' => 'name', //'nameAndCode' -> can't type the name in this case
-           		'expanded'=>false,
-           		'multiple'=>false,
+            ->add('post', PostChoiceType::class, array(
+                // The distance lookup geocodes a stop by its bare place name.
+                'choice_attr' => static fn (Post $post): array => ['data-name' => (string) $post->getName()],
            		'label' => false,    
             	'attr' => ['class' => 'form-control'],
             ))

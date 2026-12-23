@@ -11,8 +11,8 @@ export default class extends Controller {
         if (index < 1) {
             return;
         }
-        const originCity = rows[index - 1].querySelector('select')?.selectedOptions[0]?.text;
-        const destinationCity = rows[index].querySelector('select')?.selectedOptions[0]?.text;
+        const originCity = this.placeName(rows[index - 1]);
+        const destinationCity = this.placeName(rows[index]);
         if (!originCity || !destinationCity) {
             return;
         }
@@ -21,6 +21,12 @@ export default class extends Controller {
         if (distanceInput && distance != null) {
             distanceInput.value = formatDecimal(distance / 1000);
         }
+    }
+
+    /** The stop's place without its post code, which the option's text now starts with. */
+    placeName(row) {
+        const option = row.querySelector('select')?.selectedOptions[0];
+        return (option?.dataset.name || option?.text)?.trim();
     }
 
     async lookupDistance(originCity, destinationCity) {
