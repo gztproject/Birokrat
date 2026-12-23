@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 import { nextCollectionIndex } from '../js/common/collection-index';
 import { formatPrice, parseAmount } from '../js/common/format';
 import { notify, uiMessage } from '../js/common/modal-action';
+import { moveRow, startRowDrag } from '../js/common/row-drag';
 
 function daysBetween(fromValue, toValue) {
     if (!fromValue || !toValue) {
@@ -38,6 +39,7 @@ export default class extends Controller {
         'discount',
         'total',
         'addButton',
+        'handleTemplate',
     ];
 
     connect() {
@@ -149,6 +151,7 @@ export default class extends Controller {
         const fields = this.extractItemFields(html, index);
         const wrapper = document.createElement('tbody');
         wrapper.innerHTML = `<tr class="invoice-item invoice-item-tr-${index}">
+            ${this.hasHandleTemplateTarget ? this.handleTemplateTarget.innerHTML : ''}
             <td class="codeInput">${fields.code}</td>
             <td class="nameInput">${fields.name}</td>
             <td class="quantityInput">${fields.quantity}</td>
@@ -208,6 +211,23 @@ export default class extends Controller {
         }
         event.currentTarget.closest('tr').remove();
         this.recalculate();
+    }
+
+    startDrag(event) {
+        startRowDrag(event, event.currentTarget.closest('tr'), () => this.recalculate());
+    }
+
+    moveItem(event) {
+        const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+        if (!direction) {
+            return;
+        }
+        event.preventDefault();
+        const row = event.currentTarget.closest('tr');
+        if (moveRow(row, direction)) {
+            this.recalculate();
+            row.scrollIntoView({ block: 'nearest' });
+        }
     }
 
     recalculate() {

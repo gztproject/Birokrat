@@ -181,6 +181,7 @@ action:
   book: "Book"
   cancel_invoice: "Cancel invoice"
   confirm: "Confirm"
+  move_row: "Move row (drag, or use the up and down arrow keys)"
   open_calendar: "Open calendar"
   remove_row: "Remove row"
   remove_stop: "Remove stop"

@@ -115,6 +115,32 @@ body:has(.list-scroll) .list-scroll {
     justify-content: flex-end;
 }
 
+// The handle a row of a form table is dragged by (assets/js/common/row-drag.js).
+.row-drag-handle {
+    background: transparent;
+    border: 0;
+    border-radius: $border-radius;
+    color: var(--bs-secondary-color);
+    cursor: grab;
+    line-height: 1;
+    padding: 0.5rem 0.4rem;
+    // Without this a finger on the handle scrolls the page instead of moving the row.
+    touch-action: none;
+}
+
+.row-drag-handle:hover,
+.row-drag-handle:focus-visible {
+    color: var(--bs-body-color);
+}
+
+tr.is-dragging .row-drag-handle {
+    cursor: grabbing;
+}
+
+tr.is-dragging > * {
+    --bs-table-bg-state: var(--bs-table-active-bg);
+}
+
 @media (max-width: 767.98px) {
     .collection-as-cards thead {
         display: none;
@@ -149,6 +175,28 @@ body:has(.list-scroll) .list-scroll {
     .collection-as-cards tbody td.removeBtn::before {
         content: "";
         flex: 0;
+    }
+
+    .collection-as-cards tbody td.dragHandle {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .collection-as-cards tbody td.dragHandle::before {
+        content: none;
+    }
+
+    .collection-as-cards tbody tr.is-dragging {
+        border-color: var(--bs-primary);
+    }
+
+    .row-drag-handle {
+        padding: 0.5rem 2rem;
+    }
+
+    // The handle lies along the top of a card, so its dots run sideways.
+    .collection-as-cards .row-drag-handle .fa-grip-vertical {
+        transform: rotate(90deg);
     }
 
     .invoice-document {
