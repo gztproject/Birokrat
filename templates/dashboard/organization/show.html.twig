@@ -93,6 +93,17 @@
                     <td>{{ 'label.lunchValue'|trans }}</td>
                     <td>{{ organization.organizationSettings.lunchValue is not null ? organization.organizationSettings.lunchValue|money : '' }}</td>
                 </tr>
+                <tr class="table-primary">
+                    <td>{{ 'tax.setting.regime'|trans }}</td>
+                    <td>
+                        {% if organization.organizationSettings.flatRateFromYear is not null %}
+                            {{ 'tax.setting.regime_flat_rate'|trans({'%year%': organization.organizationSettings.flatRateFromYear}) }}
+                            ({{ (organization.organizationSettings.insuredFromActivity ? 'tax.setting.insured' : 'tax.setting.not_insured')|trans }})
+                        {% else %}
+                            {{ 'tax.setting.regime_actual'|trans }}
+                        {% endif %}
+                    </td>
+                </tr>
             </tbody>
         </table>
         {% endif %}

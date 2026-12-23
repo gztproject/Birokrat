@@ -18,42 +18,59 @@
     min-width: 0;
 }
 
-td.codeInput,
-th:nth-child(1) {
-    width: 6%;
-}
+// Column widths. The first column holds the handle a line is dragged by.
+// Only for the table: below this width each line is a card and its cells take the full width.
+@media (min-width: 768px) {
+    #invoice-items-table {
+        td.dragHandle,
+        th:nth-child(1) {
+            width: 3%;
+        }
 
-td.nameInput,
-th:nth-child(2) {
-    width: 36%;
-}
+        td.codeInput,
+        th:nth-child(2) {
+            width: 6%;
+        }
 
-td.quantityInput,
-th:nth-child(3) {
-    width: 8%;
-}
+        td.nameInput,
+        th:nth-child(3) {
+            width: 33%;
+        }
 
-td.unitInput,
-th:nth-child(4) {
-    width: 7%;
-}
+        td.quantityInput,
+        th:nth-child(4) {
+            width: 8%;
+        }
 
-td.priceInput,
-th:nth-child(5) {
-    width: 12%;
-}
+        td.unitInput,
+        th:nth-child(5) {
+            width: 7%;
+        }
 
-td.discountInput,
-th:nth-child(6) {
-    width: 8%;
-}
+        td.priceInput,
+        th:nth-child(6) {
+            width: 12%;
+        }
 
-td.valueInput,
-th:nth-child(7) {
-    width: 15%;
-}
+        td.discountInput,
+        th:nth-child(7) {
+            width: 8%;
+        }
 
-td.removeBtn,
-th:nth-child(8) {
-    width: 8%;
+        td.valueInput,
+        th:nth-child(8) {
+            width: 15%;
+        }
+
+        td.removeBtn,
+        th:nth-child(9) {
+            width: 8%;
+        }
+
+        td.dragHandle {
+            padding-left: 0;
+            padding-right: 0;
+            text-align: center;
+        }
+    }
 }

@@ -55,6 +55,16 @@ class OrganizationSettingsType extends AbstractType
                 'required' => false,
                 'scale' => 2,
                 'html5' => true,
+            ])
+            ->add('flatRateFromYear', IntegerType::class, [
+                'label' => 'tax.setting.flatRateFromYear',
+                'help' => 'tax.setting.flatRateFromYear_help',
+                'required' => false,
+                'attr' => ['min' => 2000, 'max' => 2100],
+            ])
+            ->add('insuredFromActivity', CheckboxType::class, [
+                'label' => 'tax.setting.insuredFromActivity',
+                'required' => false,
             ]);
 
         foreach ($this->kontoFields() as $name => $label) {

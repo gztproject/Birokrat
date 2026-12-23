@@ -33,6 +33,8 @@ class CreateOrganizationSettingsCommand
     public $RejectedIncomingInvoiceDebit;
     public $BankFeeDebit;
     public $BankFeeCredit;
+    public $flatRateFromYear;
+    public $insuredFromActivity = true;
     
     public function __get($name) {
     	return $this->$name;

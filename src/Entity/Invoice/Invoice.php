@@ -94,6 +94,19 @@ class Invoice extends AggregateBase implements iTransactionDocument
     private $recepientAddress;
     #[ORM\Column(type: "string", length: 255)]
     private $recepientTaxNumber;   
+
+    /*
+     * What a structured e-invoice needs beyond the printed one. Null on invoices
+     * that were issued before these were recorded.
+     */
+    #[ORM\Column(type: "string", length: 20, nullable: true)]
+    private $issuerRegistrationNumber;
+    #[ORM\Column(type: "string", length: 2, nullable: true)]
+    private $issuerCountryCode;
+    #[ORM\Column(type: "string", length: 20, nullable: true)]
+    private $recepientRegistrationNumber;
+    #[ORM\Column(type: "string", length: 2, nullable: true)]
+    private $recepientCountryCode;
     
     
     /**
@@ -442,6 +455,10 @@ class Invoice extends AggregateBase implements iTransactionDocument
     	$this->recepientName = $this->recepient->getName();
     	$this->recepientAddress = $this->recepient->getAddress()->getFullAddress();
     	$this->recepientTaxNumber = $this->recepient->getFullTaxNumber();
+    	$this->issuerRegistrationNumber = $this->issuer->getRegistrationNumber() ?: null;
+    	$this->issuerCountryCode = $this->issuer->getAddress()?->getPost()?->getCountry()?->getA2() ?: null;
+    	$this->recepientRegistrationNumber = $this->recepient->getRegistrationNumber() ?: null;
+    	$this->recepientCountryCode = $this->recepient->getAddress()?->getPost()?->getCountry()?->getA2() ?: null;
     }
     
     public function getDateServiceRenderedFrom(): \DateTimeInterface
@@ -454,7 +471,7 @@ class Invoice extends AggregateBase implements iTransactionDocument
     	return SlovenianFormat::date($this->dateServiceRenderedFrom);
     }
     
-    public function getDateServiceRenderedTo(): \DateTimeInterface
+    public function getDateServiceRenderedTo(): ?\DateTimeInterface
     {
     	return $this->dateServiceRenderedTo;
     }
@@ -539,6 +556,23 @@ class Invoice extends AggregateBase implements iTransactionDocument
     {
     	return $this->recepientTaxNumber;
     }    
+
+    public function getIssuerRegistrationNumber(): ?string
+    {
+    	return $this->issuerRegistrationNumber;
+    }
+    public function getIssuerCountryCode(): ?string
+    {
+    	return $this->issuerCountryCode;
+    }
+    public function getRecepientRegistrationNumber(): ?string
+    {
+    	return $this->recepientRegistrationNumber;
+    }
+    public function getRecepientCountryCode(): ?string
+    {
+    	return $this->recepientCountryCode;
+    }
     
     public function getNumber(): string
     {

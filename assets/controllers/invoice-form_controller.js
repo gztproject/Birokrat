@@ -1,6 +1,8 @@
 import { Controller } from '@hotwired/stimulus';
+import { nextCollectionIndex } from '../js/common/collection-index';
 import { formatPrice, parseAmount } from '../js/common/format';
 import { notify, uiMessage } from '../js/common/modal-action';
+import { moveRow, startRowDrag } from '../js/common/row-drag';
 
 function daysBetween(fromValue, toValue) {
     if (!fromValue || !toValue) {
@@ -37,13 +39,25 @@ export default class extends Controller {
         'discount',
         'total',
         'addButton',
+        'handleTemplate',
+        'suggestions',
     ];
+
+    /** Lines the issuer invoiced before, by lower-case name. */
+    suggestions = new Map();
 
     connect() {
         this.syncLinkedDates();
         this.recalculate();
         this.refreshNumber();
-        this.refreshDueInDays();
+        this.refreshSuggestions();
+        if (this.hasDueDateTarget && this.dueDateTarget.value) {
+            // A draft opened for editing, or a form shown again, already has its due date.
+            // Show its term; fetching the issuer's default here would overwrite the date.
+            this.onDueDateChange();
+        } else {
+            this.refreshDueInDays();
+        }
         if (this.hasItemsTarget && this.itemsTarget.querySelectorAll('tr.invoice-item').length === 0) {
             this.addItem();
         }
@@ -130,16 +144,72 @@ export default class extends Controller {
         }
     }
 
+    /** Fills the list the name fields offer with the lines the issuer has invoiced before. */
+    async refreshSuggestions() {
+        if (!this.hasIssuerTarget || !this.hasSuggestionsTarget) {
+            return;
+        }
+        const body = new URLSearchParams({ issuerId: this.issuerTarget.value });
+        const response = await fetch('/dashboard/invoice/getItemSuggestions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+            body,
+        });
+        const data = await response.json();
+        const lines = data?.[0]?.status === 'ok' ? data[0].data : [];
+        this.suggestions = new Map(lines.map((line) => [line.name.toLowerCase(), line]));
+        this.suggestionsTarget.replaceChildren(...lines.map((line) => {
+            const option = document.createElement('option');
+            option.value = line.name;
+            return option;
+        }));
+    }
+
+    /** A name picked from the list brings the unit and price it was last invoiced with. */
+    onItemInput(event) {
+        // Typing reports insertText, deleteContentBackward and so on; a pick replaces the whole text.
+        if (event.inputType && event.inputType !== 'insertReplacementText') {
+            return;
+        }
+        this.fillFromSuggestion(event.target, true);
+    }
+
+    /** A name typed out in full does the same, but only on a line that has no price yet. */
+    onItemChange(event) {
+        this.fillFromSuggestion(event.target, false);
+    }
+
+    fillFromSuggestion(field, replacePrice) {
+        if (!field.matches('[id$="_name"]')) {
+            return;
+        }
+        const line = this.suggestions.get(field.value.trim().toLowerCase());
+        const row = field.closest('tr');
+        const price = row.querySelector('[id$="_price"]');
+        const unit = row.querySelector('[id$="_unit"]');
+        if (!line || !price || !unit || (!replacePrice && parseAmount(price.value) !== 0)) {
+            return;
+        }
+        // The spelling it was invoiced with, whatever the letter case typed.
+        field.value = line.name;
+        unit.value = line.unit;
+        price.value = line.price;
+        this.recalculate();
+    }
+
     addItem() {
         const prototype = this.itemsTarget.dataset.prototype;
         if (!prototype) {
             return;
         }
-        const index = Number(this.itemsTarget.dataset.index || this.itemsTarget.querySelectorAll('tr.invoice-item').length);
+        // Not the row count: a form shown again after a line was removed has gaps in its keys.
+        const names = [...this.itemsTarget.querySelectorAll('[name]')].map((field) => field.name);
+        const index = nextCollectionIndex(names, prototype, '__name__', this.itemsTarget.querySelectorAll('tr.invoice-item').length);
         const html = prototype.replaceAll('__name__', String(index));
         const fields = this.extractItemFields(html, index);
         const wrapper = document.createElement('tbody');
         wrapper.innerHTML = `<tr class="invoice-item invoice-item-tr-${index}">
+            ${this.hasHandleTemplateTarget ? this.handleTemplateTarget.innerHTML : ''}
             <td class="codeInput">${fields.code}</td>
             <td class="nameInput">${fields.name}</td>
             <td class="quantityInput">${fields.quantity}</td>
@@ -150,7 +220,6 @@ export default class extends Controller {
             <td class="removeBtn"><button type="button" class="btn btn-sm btn-danger" data-action="invoice-form#removeItem"><i class="fa fa-minus" aria-hidden="true"></i></button></td>
         </tr>`;
         const row = wrapper.firstElementChild;
-        this.itemsTarget.dataset.index = String(index + 1);
         this.itemsTarget.append(row);
         const code = row.querySelector('[id$="_code"]');
         const quantity = row.querySelector('[id$="_quantity"]');
@@ -200,6 +269,23 @@ export default class extends Controller {
         }
         event.currentTarget.closest('tr').remove();
         this.recalculate();
+    }
+
+    startDrag(event) {
+        startRowDrag(event, event.currentTarget.closest('tr'), () => this.recalculate());
+    }
+
+    moveItem(event) {
+        const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+        if (!direction) {
+            return;
+        }
+        event.preventDefault();
+        const row = event.currentTarget.closest('tr');
+        if (moveRow(row, direction)) {
+            this.recalculate();
+            row.scrollIntoView({ block: 'nearest' });
+        }
     }
 
     recalculate() {

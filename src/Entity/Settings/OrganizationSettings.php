@@ -86,6 +86,20 @@ class OrganizationSettings extends Base
 
     #[ORM\ManyToOne(targetEntity: \App\Entity\Konto\Konto::class)]
     private $BankFeeCredit;
+
+    /**
+     * First tax year taxed on flat-rate expenses (normiranec). Null means
+     * the tax base is always worked out from actual expenses.
+     */
+    #[ORM\Column(type: "integer", nullable: true)]
+    private $flatRateFromYear;
+
+    /**
+     * Whether the owner is compulsorily insured from this activity (full-time
+     * self-employed). It decides which flat-rate bands apply.
+     */
+    #[ORM\Column(type: "boolean", options: ["default" => true])]
+    private $insuredFromActivity = true;
     
     
     
@@ -103,6 +117,8 @@ class OrganizationSettings extends Base
     {
     	parent::__construct($user);
     	$this->organization = $organization;
+    	$this->flatRateFromYear = $c->flatRateFromYear === null || $c->flatRateFromYear === '' ? null : (int) $c->flatRateFromYear;
+    	$this->insuredFromActivity = (bool) $c->insuredFromActivity;
     	$this->autoCreatePerDiem = (bool) $c->autoCreatePerDiem;
     	$this->autoCreateLunch = (bool) $c->autoCreateLunch;
     	$this->travelExpenseRate = $c->travelExpenseRate;
@@ -177,6 +193,8 @@ class OrganizationSettings extends Base
     	$this->RejectedIncomingInvoiceDebit = $c->RejectedIncomingInvoiceDebit;
     	$this->BankFeeDebit = $c->BankFeeDebit ?? $this->BankFeeDebit;
     	$this->BankFeeCredit = $c->BankFeeCredit ?? $this->BankFeeCredit;
+    	$this->flatRateFromYear = $c->flatRateFromYear === null || $c->flatRateFromYear === '' ? null : (int) $c->flatRateFromYear;
+    	$this->insuredFromActivity = (bool) $c->insuredFromActivity;
     	 //Obsolete
     	$this->PaidIncomingInvoiceDebit = $c->PaidIncomingInvoiceDebit;
     	$this->PaidIncomingInvoiceCredit = $c->PaidIncomingInvoiceCredit;
@@ -333,6 +351,21 @@ class OrganizationSettings extends Base
     public function getBankFeeCredit(): ?Konto
     {
         return $this->BankFeeCredit;
+    }
+
+    public function getFlatRateFromYear(): ?int
+    {
+        return $this->flatRateFromYear;
+    }
+
+    public function isFlatRateIn(int $year): bool
+    {
+        return $this->flatRateFromYear !== null && $year >= $this->flatRateFromYear;
+    }
+
+    public function getInsuredFromActivity(): bool
+    {
+        return (bool) $this->insuredFromActivity;
     }
 
     public function mapTo(object $to): object

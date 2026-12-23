@@ -9,7 +9,7 @@
                 {{ form_widget(form.issuer, {attr: {
                     class: 'form-select',
                     'data-invoice-form-target': 'issuer',
-                    'data-action': 'change->invoice-form#refreshNumber change->invoice-form#refreshDueInDays'
+                    'data-action': 'change->invoice-form#refreshNumber change->invoice-form#refreshDueInDays change->invoice-form#refreshSuggestions'
                 }}) }}
             </div>
             <div class="col-md-6">
@@ -48,10 +48,22 @@
             </div>
         </div>
 
+        {# One handle per line; the script copies it from the template below into the lines it adds. #}
+        {% set drag_handle %}
+            <td class="dragHandle" data-label="">
+                <button type="button" class="row-drag-handle" data-action="pointerdown->invoice-form#startDrag keydown->invoice-form#moveItem" aria-label="{{ 'action.move_row'|trans }}" title="{{ 'action.move_row'|trans }}">
+                    <i class="fa fa-grip-vertical" aria-hidden="true"></i>
+                </button>
+            </td>
+        {% endset %}
         <div class="table-responsive mt-4">
+            <template data-invoice-form-target="handleTemplate">{{ drag_handle }}</template>
+            {# The lines the issuer has invoiced before, offered in the name fields. The script fills it. #}
+            <datalist id="invoice-item-suggestions" data-invoice-form-target="suggestions"></datalist>
             <table id="invoice-items-table" class="table table-sm align-middle collection-as-cards">
                 <thead>
                     <tr>
+                        <th></th>
                         <th>{{ 'label.code'|trans }}</th>
                         <th>{{ 'label.name'|trans }}</th>
                         <th>{{ 'label.quantity'|trans }}</th>
@@ -66,15 +78,19 @@
                     id="tableBody"
                     class="invoiceItems"
                     data-invoice-form-target="items"
-                    data-index="{{ form.invoiceItemCommands|length }}"
+                    data-action="input->invoice-form#onItemInput change->invoice-form#onItemChange"
                     data-prototype="{{ form_widget(form.invoiceItemCommands.vars.prototype)|e('html_attr') }}"
                 >
-                    {% for invoiceItem in form.invoiceItemCommands %}
+                    {# In the order of their codes, which follow the order on screen. A form shown again
+                       after an error would otherwise list the lines as they were before they were moved,
+                       and the script would number them again in that order. #}
+                    {% for invoiceItem in form.invoiceItemCommands|sort((a, b) => a.code.vars.value <=> b.code.vars.value) %}
                         {% set item = invoiceItem.vars.value %}
                         {% set qty = item.quantity|default(0) %}
                         {% set price = item.price|default(0) %}
                         {% set discount = item.discount|default(0) %}
                         <tr class="invoice-item invoice-item-tr-{{ loop.index0 }}">
+                            {{ drag_handle }}
                             <td class="codeInput" data-label="{{ 'label.code'|trans }}">{{ form_widget(invoiceItem.code, {attr: {class: 'form-control codeInput'}}) }}</td>
                             <td class="nameInput" data-label="{{ 'label.name'|trans }}">{{ form_widget(invoiceItem.name, {attr: {class: 'form-control nameInput'}}) }}</td>
                             <td class="quantityInput" data-label="{{ 'label.quantity'|trans }}">{{ form_widget(invoiceItem.quantity, {attr: {class: 'form-control quantityInput'}}) }}</td>

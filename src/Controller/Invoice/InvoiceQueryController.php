@@ -8,6 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Invoice\Invoice;
 use App\Repository\Invoice\InvoiceRepository;
+use App\Repository\Invoice\InvoiceItemRepository;
+use Symfony\Component\Form\Extension\Core\DataTransformer\NumberToLocalizedStringTransformer;
 use App\Entity\Invoice\InvoiceNumberFactory;
 use App\Entity\Organization\Organization;
 use Qipsius\TCPDFBundle\Controller\TCPDFController;
@@ -19,6 +21,10 @@ use App\Entity\Invoice\InvoicePdfFactory;
 use App\Http\InfiniteListResponder;
 use App\Security\OrganizationVoter;
 use App\Security\OrganizationMemberVoter;
+use App\Entity\Invoice\Enumerators\States;
+use App\Service\Invoice\EslogExportException;
+use App\Service\Invoice\EslogInvoiceWriter;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class InvoiceQueryController extends AbstractController
 {    
@@ -98,6 +104,40 @@ class InvoiceQueryController extends AbstractController
     			);
     }
 
+    /**
+     * Lines the issuer has invoiced before, for the suggestions in the invoice form.
+     */
+    #[Route(path: "/dashboard/invoice/getItemSuggestions", methods: ["POST"], name: "invoice_getItemSuggestions")]
+    public function getItemSuggestions(Request $request, ManagerRegistry $doctrine, InvoiceItemRepository $items): JsonResponse
+    {
+    	$issuer = $doctrine->getRepository(Organization::class)->findOneBy(['id'=>$request->request->get('issuerId', null)]);
+    	// These are the contents of the issuer's invoices: the same check as for opening one.
+    	if (!$issuer instanceof Organization || !$this->isGranted(OrganizationMemberVoter::MEMBER, $issuer)) {
+    		return $this->issuerNotAccessible();
+    	}
+
+    	// The price as the form's own price field writes it, so that a suggestion put into
+    	// the field is read back as the same number.
+    	$priceFormat = new NumberToLocalizedStringTransformer();
+    	$data = array_map(
+    			static fn (array $line): array => [
+    					'name' => $line['name'],
+    					'unit' => $line['unit'],
+    					'price' => $priceFormat->transform((float) $line['price']),
+    			],
+    			$items->findSuggestions($issuer)
+    	);
+
+    	return new JsonResponse(
+    			array(
+    					array(
+    							'status'=>'ok',
+    							'data'=>$data
+    					)
+    			)
+    	);
+    }
+
     private function issuerNotAccessible(): JsonResponse
     {
     	return new JsonResponse(
@@ -123,6 +163,31 @@ class InvoiceQueryController extends AbstractController
     		'Content-Type' => 'application/pdf',
     		'Content-Disposition' => 'inline; filename="invoice.pdf"',
     	]);
+    }
+    
+    /**
+     * The issued invoice as an e-SLOG 2.0 e-invoice, to be handed to whoever delivers it.
+     */
+    #[Route(path: "/dashboard/invoice/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}/eslog", methods: ["GET"], name: "invoice_eslog")]
+    public function getEslog(Invoice $invoice, EslogInvoiceWriter $writer): Response
+    {
+    	$this->denyAccessUnlessGranted(OrganizationMemberVoter::MEMBER, $invoice);
+    	if (!in_array($invoice->getState(), [States::issued, States::paid], true)) {
+    		throw $this->createNotFoundException();
+    	}
+
+    	try {
+    		$xml = $writer->write($invoice);
+    	} catch (EslogExportException $e) {
+    		$this->addFlash('warning', $e->getMessage());
+
+    		return $this->redirectToRoute('invoice_show', ['id' => $invoice->getId()]);
+    	}
+
+    	$response = new Response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    	$response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, EslogInvoiceWriter::fileName($invoice)));
+
+    	return $response;
     }
     
     #[Route(path: "/dashboard/invoice/{id<[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}>}/print", methods: ["GET"], name: "invoice_print")]

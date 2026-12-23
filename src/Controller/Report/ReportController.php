@@ -18,6 +18,11 @@ use Ramsey\Uuid\Uuid;
 use App\Entity\Report\Turnout;
 use App\Entity\Konto\Enumerators\KontoTypes;
 use App\Security\OrganizationScope;
+use App\Entity\Report\FlatRateReturn;
+use App\Service\Report\DddDddXmlWriter;
+use App\Service\Report\FlatRateRegime;
+use App\Service\Report\FlatRateStatus;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class ReportController extends AbstractController
 {
@@ -38,16 +43,88 @@ class ReportController extends AbstractController
     }
 
     #[Route(path: "/dashboard/report/dddddd", methods: ["GET"], name: "report_dddddd")]
-    public function ddddddReport(Request $request, EntityManagerInterface $em, OrganizationScope $orgScope): Response
+    public function ddddddReport(Request $request, EntityManagerInterface $em, OrganizationScope $orgScope, FlatRateRegime $regime): Response
     {
         $dateFrom = $request->query->get('dateFrom', null);
         $dateTo = $request->query->get('dateTo', null);
         $orgId = $request->query->get('organization', null);
         $orgIds = $orgScope->ids($orgId === "" ? null : $orgId);
 
+        $dddReport = $this->getDDDReport($orgIds, $dateFrom, $dateTo, $em);
+        $flatRate = $this->flatRateStatus($orgIds, $dateFrom, $dateTo, $em, $regime);
+
         return $this->render('dashboard/report/dddddd.html.twig', [
-            'dddReport' => $this->getDDDReport($orgIds, $dateFrom, $dateTo, $em)
+            'dddReport' => $dddReport,
+            'flatRate' => $flatRate,
+            'flatRateReport' => $flatRate->isOk() ? $this->flatRateReturn($flatRate, $dddReport) : null,
         ]);
+    }
+
+    /**
+     * The flat-rate return as an eDavki file, to be imported, checked and signed there.
+     */
+    #[Route(path: "/dashboard/report/dddddd/xml", methods: ["GET"], name: "report_dddddd_xml")]
+    public function ddddddXml(Request $request, EntityManagerInterface $em, OrganizationScope $orgScope, FlatRateRegime $regime, DddDddXmlWriter $writer): Response
+    {
+        $dateFrom = $request->query->get('dateFrom', null);
+        $dateTo = $request->query->get('dateTo', null);
+        $orgId = $request->query->get('organization', null);
+        $orgIds = $orgScope->ids($orgId === "" ? null : $orgId);
+
+        $flatRate = $this->flatRateStatus($orgIds, $dateFrom, $dateTo, $em, $regime);
+        if (!$flatRate->isExportable()) {
+            $this->addFlash('warning', 'tax.flatRate.export_unavailable');
+
+            return $this->redirectToRoute('report_dddddd', $request->query->all());
+        }
+
+        $return = $this->flatRateReturn($flatRate, $this->getDDDReport($orgIds, $dateFrom, $dateTo, $em));
+        try {
+            $xml = $writer->write($flatRate->taxpayer, $flatRate->from, $flatRate->to, $flatRate->insuredFromActivity, $return);
+        } catch (\InvalidArgumentException) {
+            $this->addFlash('warning', 'tax.flatRate.export_tax_number');
+
+            return $this->redirectToRoute('report_dddddd', $request->query->all());
+        }
+
+        $response = new Response($xml);
+        $response->headers->set('Content-Type', 'application/xml; charset=utf-8');
+        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(
+            HeaderUtils::DISPOSITION_ATTACHMENT,
+            sprintf('DDD-DDD-%d-%s.xml', $flatRate->year, $flatRate->taxpayer->getTaxNumber()),
+        ));
+
+        return $response;
+    }
+
+    /**
+     * @param string[] $organizationIds
+     */
+    private function flatRateStatus(array $organizationIds, ?string $dateFrom, ?string $dateTo, EntityManagerInterface $em, FlatRateRegime $regime): FlatRateStatus
+    {
+        $organizations = $organizationIds === [] ? [] : $em->getRepository(Organization::class)->findBy(['id' => array_values($organizationIds)]);
+
+        return $regime->resolve($organizations, $this->filterDate($dateFrom), $this->filterDate($dateTo));
+    }
+
+    /**
+     * Revenue and the advances already charged come from the same ledger totals as the actual-expense return.
+     */
+    private function flatRateReturn(FlatRateStatus $flatRate, DDDDDD $ledger): FlatRateReturn
+    {
+        return new FlatRateReturn($flatRate->rules, FlatRateReturn::cents($ledger->a), FlatRateReturn::cents($ledger->y));
+    }
+
+    /**
+     * Report filters send dates as Unix timestamps; the reports read them in the server's time zone.
+     */
+    private function filterDate(?string $timestamp): ?\DateTimeImmutable
+    {
+        if ($timestamp === null || !is_numeric($timestamp)) {
+            return null;
+        }
+
+        return (new \DateTimeImmutable('@'.(int) $timestamp))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
     }
 
     #[Route(path: "/dashboard/report/blianca", methods: ["GET"], name: "report_bilanca")]

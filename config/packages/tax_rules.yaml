@@ -1,0 +1,30 @@
+# Flat-rate ("normiranec") income tax rules by tax year.
+#
+# insured: the owner is compulsorily insured from the activity (full-time
+#          self-employed); other: everyone else (for example "popoldanski s.p.").
+# expense_bands: share of revenue recognised as expenses, band by band; revenue
+#          above the last band earns no flat-rate expenses.
+# tax_bands: income tax on the tax base, band by band; "up_to: null" is the top band.
+#
+# 2026 follows ZPZR (Uradni list RS 91/2025, amended 32/2026) as reported by
+# secondary guides in December 2026. 2027 repeats it because the law that would
+# have changed the rules (ZIURS) was rejected at the referendum of 6 Dec 2026.
+# Check both against FURS before filing. A year with no entry here gets no
+# flat-rate calculation at all rather than a guessed one.
+parameters:
+    app.flat_rate_tax_rules:
+        2026: &zpzr
+            insured:
+                expense_bands:
+                    - { up_to: 60000, percent: 80 }
+                tax_bands:
+                    - { up_to: 72000, percent: 20 }
+                    - { up_to: null, percent: 35 }
+            other:
+                expense_bands:
+                    - { up_to: 12500, percent: 80 }
+                    - { up_to: 30000, percent: 40 }
+                tax_bands:
+                    - { up_to: 33000, percent: 20 }
+                    - { up_to: null, percent: 35 }
+        2027: *zpzr
