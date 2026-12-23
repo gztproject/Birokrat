@@ -492,6 +492,14 @@ statement:
     computed: "The owner's income (AOP 070/071) is worked out from this year's income and expenses: %amount% €."
     booked: "Result already booked on accounts of groups 80, 82, 89 and 93: %amount% €."
     prior: "Results of earlier years that were never closed are added to AOP 060: %amount% €."
+  ajpes:
+    export: "Export XML for AJPES"
+    export_help: "The annual report for the chosen business year (balance sheet and income statement). Import the file on the AJPES portal, complete and submit it there. Birokrat submits nothing."
+    refused:
+      period: "The AJPES export is not possible: choose a period that starts and ends in the same calendar year."
+      subject: "The AJPES export is not possible: choose an organization with a registration number (or several organizations sharing one)."
+      registration_number: "The AJPES export is not possible: the registration number must have 7 to 10 digits."
+      unexplained: "The AJPES export is not possible: the balance sheet does not balance, or accounts without a line carry a balance. Resolve the warnings below first."
 
 statistics:
   empty: "The ledger has no entries yet to draw statistics from."

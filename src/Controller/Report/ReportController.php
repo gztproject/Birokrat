@@ -9,6 +9,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Organization\Organization;
 use App\Entity\Transaction\Transaction;
 use App\Entity\Report\DDDDDD;
+use App\Entity\Report\Bilanca;
 use App\Repository\Transaction\TransactionRepository;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,6 +18,7 @@ use Ramsey\Uuid\Uuid;
 use App\Entity\Konto\Enumerators\KontoTypes;
 use App\Security\OrganizationScope;
 use App\Entity\Report\FlatRateReturn;
+use App\Service\Report\AjpesAnnualReportWriter;
 use App\Service\Report\DddDddXmlWriter;
 use App\Service\Report\FinancialStatements;
 use App\Service\Report\FlatRateRegime;
@@ -91,6 +93,62 @@ class ReportController extends AbstractController
         $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(
             HeaderUtils::DISPOSITION_ATTACHMENT,
             sprintf('DDD-DDD-%d-%s.xml', $flatRate->year, $flatRate->taxpayer->getTaxNumber()),
+        ));
+
+        return $response;
+    }
+
+    /**
+     * The balance sheet and income statement of one business year as an AJPES
+     * import file, to be imported, completed and submitted on the AJPES portal.
+     */
+    #[Route(path: "/dashboard/report/ajpes/xml", methods: ["GET"], name: "report_ajpes_xml")]
+    public function ajpesXml(Request $request, EntityManagerInterface $em, OrganizationScope $orgScope, FinancialStatements $statements, AjpesAnnualReportWriter $writer): Response
+    {
+        $from = $this->filterDate($request->query->get('dateFrom', null));
+        $to = $this->filterDate($request->query->get('dateTo', null));
+        $orgId = $request->query->get('organization', null);
+        $orgIds = $orgScope->ids($orgId === "" ? null : $orgId);
+        $refuse = function (string $reason) use ($request): Response {
+            $this->addFlash('warning', 'statement.ajpes.refused.'.$reason);
+
+            return $this->redirectToRoute('report_bilanca', $request->query->all());
+        };
+
+        if ($from === null || $to === null || $from > $to || $from->format('Y') !== $to->format('Y')) {
+            return $refuse('period');
+        }
+        // Several organizations make one report only when they are one registered subject.
+        $organizations = $orgIds === [] ? [] : $em->getRepository(Organization::class)->findBy(['id' => array_values($orgIds)], ['name' => 'ASC']);
+        $registrationNumbers = array_unique(array_map(
+            static fn (Organization $organization): string => preg_replace('/\s+/', '', (string) $organization->getRegistrationNumber()) ?? '',
+            $organizations,
+        ));
+        if (count($registrationNumbers) !== 1 || reset($registrationNumbers) === '') {
+            return $refuse('subject');
+        }
+
+        $balance = $statements->balanceSheet($orgIds, $to);
+        $previousBalance = $statements->balanceSheet($orgIds, $this->yearBefore($to));
+        $income = $statements->incomeStatement($orgIds, $from, $to);
+        $previousIncome = $statements->incomeStatement($orgIds, $this->yearBefore($from), $this->yearBefore($to));
+        foreach ([$balance, $previousBalance, $income, $previousIncome] as $statement) {
+            if ($statement->unmapped !== [] || ($statement instanceof Bilanca && $statement->difference != 0)) {
+                return $refuse('unexplained');
+            }
+        }
+
+        try {
+            $xml = $writer->write(reset($registrationNumbers), $organizations[0], $from, $to, $balance, $previousBalance, $income, $previousIncome, new \DateTimeImmutable());
+        } catch (\InvalidArgumentException) {
+            return $refuse('registration_number');
+        }
+
+        $response = new Response($xml);
+        $response->headers->set('Content-Type', 'application/xml; charset=utf-8');
+        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(
+            HeaderUtils::DISPOSITION_ATTACHMENT,
+            sprintf('AJPES-LP-%s-%s.xml', $to->format('Y'), reset($registrationNumbers)),
         ));
 
         return $response;
