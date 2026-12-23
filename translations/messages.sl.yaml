@@ -222,6 +222,9 @@ update:
   checkAgain: Preveri znova
   start: Začni posodobitev
   startFailed: Posodobitve ni bilo mogoče začeti.
+  startFailedStatus: "Posodobitve ni bilo mogoče začeti: strežnik je odgovoril s HTTP %status%."
+  startFailedHint: "Namestitev je morda nepopolna, na primer po prekinjeni posodobitvi. Posodobitev dokončajte na strežniku v ukazni lupini: sudo -u www-data -H bash Update.sh"
+  startFailedForbidden: Seja se je morda iztekla. Znova naložite stran, se prijavite in poskusite znova.
   alreadyRunning: Druga posodobitev že teče. Počakajte, da se konča, in nato preverite znova.
   connectionLost: Povezava s strežnikom se je prekinila, preden je posodobitev sporočila rezultat. Čez minuto znova naložite stran in preverite, katera različica je nameščena.
   confirm: "Namestim različico %version% zdaj? Med posodobitvijo Birokrat ni na voljo."
@@ -233,9 +236,17 @@ update:
   prodOnly: Posodobitev lahko zaženete samo v produkcijskem okolju.
   reload: Naloži novo različico
   retry: Poskusi znova
+  rollingBack: Korak ni uspel. Vračam nameščeno različico…
+  result:
+    unchanged: "Posodobitev se ni začela in nič ni bilo spremenjeno. Birokrat še vedno teče v različici %version%."
+    rolledBack: "Posodobitev ni uspela pri koraku »%step%« in je bila razveljavljena. Birokrat znova teče v različici %version%."
+    rollbackFailed: "Posodobitev ni uspela pri koraku »%step%«, razveljavitve pa ni bilo mogoče dokončati. Namestitev je morda nepopolna. Popravite jo na strežniku v ukazni lupini z Update.sh; v dnevniku piše, kaj je še treba narediti."
+    migrations: Migracije podatkovne baze nove različice so se morda že izvedle. Niso bile razveljavljene, zato se baza morda ne ujema več z nameščeno različico.
+    uploads: Priloge so bile premaknjene iz javnega spletnega imenika in ostanejo na novem mestu.
   step:
     requirements: Preverjanje zahtev
     fetch: Pridobivanje oznak
+    preflight: Preverjanje, ali strežnik lahko poganja različico
     checkout: Prevzem različice
     composer: Namestitev PHP odvisnosti
     frontend: Izgradnja vmesnika

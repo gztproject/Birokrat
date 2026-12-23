@@ -22,10 +22,26 @@ class UpdateScriptUploadMigrationTest extends TestCase
             'Update.sh must define a shared migrate_public_uploads helper.',
         );
 
+        // Both paths install through install_release, called by perform_update.
         self::assertMatchesRegularExpression(
-            '/run_unattended\(\) \{[\s\S]*?migrate_public_uploads\b[\s\S]*?^\}/m',
+            '/^install_release\(\) \{(?:(?!^\}).)*?^\tmigrate_public_uploads\b/ms',
             $script,
-            'Unattended updates (/admin/update) must call migrate_public_uploads.',
+            'The shared install steps must call migrate_public_uploads.',
+        );
+        self::assertMatchesRegularExpression(
+            '/^perform_update\(\) \{(?:(?!^\}).)*?\binstall_release\b/ms',
+            $script,
+            'perform_update must run the shared install steps.',
+        );
+        self::assertMatchesRegularExpression(
+            '/^run_unattended\(\) \{(?:(?!^\}).)*?^\tperform_update\b/ms',
+            $script,
+            'Unattended updates (/admin/update) must go through perform_update.',
+        );
+        self::assertMatchesRegularExpression(
+            '/^run_interactive\(\) \{(?:(?!^\}).)*?^\tperform_update\b/ms',
+            $script,
+            'Interactive updates must go through perform_update.',
         );
     }
 

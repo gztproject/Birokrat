@@ -6,6 +6,7 @@ use App\Update\ReleaseChecker;
 use App\Update\UpdateChannel;
 use App\Update\UpdateChannelStore;
 use App\Update\UpdatePolicy;
+use App\Update\UpdateScriptOutput;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,8 +21,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class UpdateController extends AbstractController
 {
-    private const PROGRESS_PREFIX = '__BK_PROGRESS__|';
-
     #[Route(path: '/admin/update', methods: ['GET'], name: 'admin_update')]
     public function index(): Response
     {
@@ -105,21 +104,34 @@ class UpdateController extends AbstractController
             Process::ERR => '',
         ];
 
-        $process->run(function (string $type, string $chunk) use (&$buffers, $emit): void {
+        // What the script says about a run that did not install the release:
+        // stopped with nothing changed, rolled back, or rollback incomplete.
+        $result = null;
+        $handle = static function (string $line, string $type) use ($emit, &$result): void {
+            $event = UpdateScriptOutput::parseLine($line, Process::ERR === $type);
+            if (null === $event) {
+                return;
+            }
+            if ('result' === $event['type']) {
+                $result = $event;
+
+                return;
+            }
+            $emit($event);
+        };
+
+        $process->run(function (string $type, string $chunk) use (&$buffers, $handle): void {
             $buffers[$type] .= $chunk;
 
             while (($position = strpos($buffers[$type], "\n")) !== false) {
                 $line = rtrim(substr($buffers[$type], 0, $position), "\r");
                 $buffers[$type] = substr($buffers[$type], $position + 1);
-                $this->streamProcessLine($line, $type, $emit);
+                $handle($line, $type);
             }
         });
 
         foreach ($buffers as $type => $buffer) {
-            $line = trim($buffer);
-            if ($line !== '') {
-                $this->streamProcessLine($line, $type, $emit);
-            }
+            $handle(trim($buffer), $type);
         }
 
         if ($process->isSuccessful()) {
@@ -137,6 +149,11 @@ class UpdateController extends AbstractController
             'type' => 'failed',
             'progress' => 100,
             'message' => sprintf('Update failed with exit code %s.', $process->getExitCode() ?? 'unknown'),
+            'exitCode' => $process->getExitCode(),
+            'outcome' => $result['outcome'] ?? null,
+            'step' => $result['step'] ?? null,
+            'flags' => $result['flags'] ?? [],
+            'detail' => $result['detail'] ?? null,
         ]);
     }
 
@@ -170,33 +187,6 @@ class UpdateController extends AbstractController
         while (ob_get_level() > 0) {
             @ob_end_flush();
         }
-    }
-
-    private function streamProcessLine(string $line, string $channel, callable $emit): void
-    {
-        if (trim($line) === '') {
-            return;
-        }
-
-        if (str_starts_with($line, self::PROGRESS_PREFIX)) {
-            $parts = explode('|', $line, 4);
-            if (count($parts) === 4 && is_numeric($parts[1])) {
-                $emit([
-                    'type' => 'progress',
-                    'progress' => max(0, min(100, (int) $parts[1])),
-                    'step' => $parts[2],
-                    'message' => $parts[3],
-                ]);
-
-                return;
-            }
-        }
-
-        $emit([
-            'type' => 'output',
-            'channel' => Process::ERR === $channel ? 'stderr' : 'stdout',
-            'message' => $line,
-        ]);
     }
 
     private function emitStreamEvent(array $payload): void
