@@ -58,6 +58,8 @@ delete_organization_modal:
   title: "Brisanje organizacije"
 
 label:
+  no_matches: "Ni zadetkov"
+  registrationNumber: "Matična št."
   delete_organization: "Izbriši organizacijo"
   organizationData: "Organizacija"
   create:
@@ -139,6 +141,7 @@ action:
   cancel: Prekliči
   setPaid: Plačano
   print: Tiskaj
+  eslog: "e-SLOG XML"
   setIssued: Izdaj
   send: Pošlji
   saveOnPartner: Shrani na partnerja
@@ -184,8 +187,10 @@ menu:
 help:
   recipientList: "Ime <naslov@domena.si>; drugi@domena.si"
   extraEmailsCc: Dodatni naslovi so ob pošiljanju računa v kopiji (CC).
+  registrationNumber: "Matična številka iz Poslovnega registra Slovenije (AJPES). Potrebna je za e-račun."
   invoice:
     issueDate: Datum izdaje računa
+    eslog: "Prenesi račun kot e-račun e-SLOG 2.0. Birokrat datoteke nikamor ne pošlje."
   login: Prijava
   admin_users: "Dodajanje in urejanje uporabnikov ter njihovih pravic."
   admin_updates: "Preverjanje in namestitev novih različic Birokrata."
@@ -253,6 +258,14 @@ invoice:
   email_body_default: "Račun v prilogi."
   mail_redirected: "Razvojno ali testno okolje: odhodna pošta je preusmerjena na %address%."
   not_sent: "Račun ni bil poslan."
+  eslog:
+    not_issued: "Izvoz e-SLOG ni mogoč: račun ni izdan."
+    vat_registered_issuer: "Izvoz e-SLOG ni mogoč: izdajatelj je zavezanec za DDV, Birokrat pa na računih DDV ne obračunava."
+    missing_registration_number: "Izvoz e-SLOG ni mogoč: na računu ni matične številke izdajatelja. Vpišite jo pri organizaciji; velja za račune, izdane po tem."
+    missing_tax_number: "Izvoz e-SLOG ni mogoč: na računu ni osemmestne davčne številke izdajatelja."
+    missing_country: "Izvoz e-SLOG ni mogoč: na računu ni države izdajatelja ali prejemnika."
+    missing_account: "Izvoz e-SLOG ni mogoč: na računu ni veljavnega računa IBAN izdajatelja."
+    no_lines: "Izvoz e-SLOG ni mogoč: račun nima postavk."
 
 lunchExpense:
   no_lunchExpenses_found: "Ne najdem nobenega stroška prehrane."

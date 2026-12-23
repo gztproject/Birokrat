@@ -26,6 +26,10 @@ class LegalEntityBase extends AggregateBase
     #[ORM\Column(type: "boolean")]
     protected $taxable;
 
+    /** Matična številka: the number the business register (AJPES) gave the entity. */
+    #[ORM\Column(type: "string", length: 20, nullable: true)]
+    protected $registrationNumber;
+
     #[ORM\ManyToOne(targetEntity: \App\Entity\Geography\Address::class)]
     #[ORM\JoinColumn(nullable: false)]
     protected $address;
@@ -82,6 +86,11 @@ class LegalEntityBase extends AggregateBase
     public function getTaxable(): ?bool
     {
         return $this->taxable;
+    }
+
+    public function getRegistrationNumber(): ?string
+    {
+        return $this->registrationNumber;
     }
 
     public function getAddress(): ?Address

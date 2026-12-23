@@ -56,6 +56,12 @@ final class InvoiceAuthorizationWorld
     public string $attackerIssuedNumber;
     public string $victimPrice;
     public int $victimDueDays = 47;
+    /** Set to false before load() for companies that are not registered for VAT, as the e-SLOG export needs them. */
+    public bool $issuersVatRegistered = true;
+    public string $victimTaxNumber;
+    public string $victimRegistrationNumber;
+    public User $admin;
+    public string $victimPartnerId;
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -75,6 +81,7 @@ final class InvoiceAuthorizationWorld
         $this->em->persist($maker);
         $this->em->flush();
         $this->em->getConnection()->executeStatement('SET FOREIGN_KEY_CHECKS=1');
+        $this->admin = $maker;
 
         $this->attacker = $this->user($maker, 'attacker'.$this->suffix, false);
         $this->owner = $this->user($maker, 'owner'.$this->suffix, false);
@@ -104,6 +111,8 @@ final class InvoiceAuthorizationWorld
         $this->victimOrgName = 'Victim Issuer '.$this->suffix;
         $this->attackerOrgName = 'Attacker Issuer '.$this->suffix;
         $this->victimOrg = $this->organization($maker, 'V'.$serial, $this->victimOrgName, 'Vorg'.$this->suffix, $this->victimAccount, $address);
+        $this->victimTaxNumber = (string) $this->victimOrg->getFullTaxNumber();
+        $this->victimRegistrationNumber = (string) $this->victimOrg->getRegistrationNumber();
         $this->attackerOrg = $this->organization($maker, 'A'.$serial, $this->attackerOrgName, 'Aorg'.$this->suffix, 'SI56000000000000000', $address);
         $this->owner->addOrganization($this->victimOrg, $maker);
         $this->attacker->addOrganization($this->attackerOrg, $maker);
@@ -148,6 +157,7 @@ final class InvoiceAuthorizationWorld
         }
         $this->em->flush();
 
+        $this->victimPartnerId = $victimPartner->getId()->toString();
         $this->victimDraftId = $victimDraft->getId()->toString();
         $this->victimIssuedId = $victimIssued->getId()->toString();
         $this->attackerDraftId = $attackerDraft->getId()->toString();
@@ -180,6 +190,11 @@ final class InvoiceAuthorizationWorld
         $command->shortName = $short;
         $command->taxNumber = substr($code, 0, 8);
         $command->taxable = true;
+        if (!$this->issuersVatRegistered) {
+            $command->taxNumber = (string) random_int(10000000, 99999999);
+            $command->taxable = false;
+            $command->registrationNumber = random_int(1000000, 9999999).'000';
+        }
         $command->address = $address;
         $command->accountNumber = $account;
         $command->bic = 'TESTSI2X';
