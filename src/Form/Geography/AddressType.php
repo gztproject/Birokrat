@@ -1,9 +1,7 @@
 <?php 
 namespace App\Form\Geography;
 
-use App\Entity\Geography\Post;
 use App\Entity\Geography\UpdateAddressCommand;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -22,11 +20,7 @@ class AddressType extends AbstractType
             		'label' => 'label.line2',
             		'required' => false
             ])
-            ->add('post', EntityType::class, array(
-            		'class' => Post::class,
-            		'choice_label' => 'nameAndCode',
-            		'expanded'=>false,
-            		'multiple'=>false,
+            ->add('post', PostChoiceType::class, array(
             		'label' => 'label.post',
             ))
         ;

@@ -27,6 +27,35 @@
     margin-left: $input-padding-x;
 }
 
+// A long select turned into a search-as-you-type field (select-typeahead controller).
+.typeahead {
+    position: relative;
+}
+
+.typeahead-menu {
+    left: 0;
+    max-height: 17rem;
+    overflow-y: auto;
+    right: 0;
+    top: 100%;
+}
+
+.typeahead-menu .dropdown-item {
+    cursor: pointer;
+    white-space: normal;
+}
+
+.typeahead-menu .dropdown-item.disabled {
+    cursor: default;
+}
+
+.typeahead-menu mark {
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    padding: 0;
+}
+
 .sl-date {
     position: relative;
     width: 100%;
