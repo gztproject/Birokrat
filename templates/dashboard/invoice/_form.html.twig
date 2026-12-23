@@ -9,7 +9,7 @@
                 {{ form_widget(form.issuer, {attr: {
                     class: 'form-select',
                     'data-invoice-form-target': 'issuer',
-                    'data-action': 'change->invoice-form#refreshNumber change->invoice-form#refreshDueInDays'
+                    'data-action': 'change->invoice-form#refreshNumber change->invoice-form#refreshDueInDays change->invoice-form#refreshSuggestions'
                 }}) }}
             </div>
             <div class="col-md-6">
@@ -58,6 +58,8 @@
         {% endset %}
         <div class="table-responsive mt-4">
             <template data-invoice-form-target="handleTemplate">{{ drag_handle }}</template>
+            {# The lines the issuer has invoiced before, offered in the name fields. The script fills it. #}
+            <datalist id="invoice-item-suggestions" data-invoice-form-target="suggestions"></datalist>
             <table id="invoice-items-table" class="table table-sm align-middle collection-as-cards">
                 <thead>
                     <tr>
@@ -76,6 +78,7 @@
                     id="tableBody"
                     class="invoiceItems"
                     data-invoice-form-target="items"
+                    data-action="input->invoice-form#onItemInput change->invoice-form#onItemChange"
                     data-prototype="{{ form_widget(form.invoiceItemCommands.vars.prototype)|e('html_attr') }}"
                 >
                     {# In the order of their codes, which follow the order on screen. A form shown again

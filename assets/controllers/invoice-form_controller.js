@@ -40,12 +40,17 @@ export default class extends Controller {
         'total',
         'addButton',
         'handleTemplate',
+        'suggestions',
     ];
+
+    /** Lines the issuer invoiced before, by lower-case name. */
+    suggestions = new Map();
 
     connect() {
         this.syncLinkedDates();
         this.recalculate();
         this.refreshNumber();
+        this.refreshSuggestions();
         if (this.hasDueDateTarget && this.dueDateTarget.value) {
             // A draft opened for editing, or a form shown again, already has its due date.
             // Show its term; fetching the issuer's default here would overwrite the date.
@@ -137,6 +142,59 @@ export default class extends Controller {
             this.dueInDaysTarget.value = data[0].data[0];
             this.onDueInDaysChange();
         }
+    }
+
+    /** Fills the list the name fields offer with the lines the issuer has invoiced before. */
+    async refreshSuggestions() {
+        if (!this.hasIssuerTarget || !this.hasSuggestionsTarget) {
+            return;
+        }
+        const body = new URLSearchParams({ issuerId: this.issuerTarget.value });
+        const response = await fetch('/dashboard/invoice/getItemSuggestions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+            body,
+        });
+        const data = await response.json();
+        const lines = data?.[0]?.status === 'ok' ? data[0].data : [];
+        this.suggestions = new Map(lines.map((line) => [line.name.toLowerCase(), line]));
+        this.suggestionsTarget.replaceChildren(...lines.map((line) => {
+            const option = document.createElement('option');
+            option.value = line.name;
+            return option;
+        }));
+    }
+
+    /** A name picked from the list brings the unit and price it was last invoiced with. */
+    onItemInput(event) {
+        // Typing reports insertText, deleteContentBackward and so on; a pick replaces the whole text.
+        if (event.inputType && event.inputType !== 'insertReplacementText') {
+            return;
+        }
+        this.fillFromSuggestion(event.target, true);
+    }
+
+    /** A name typed out in full does the same, but only on a line that has no price yet. */
+    onItemChange(event) {
+        this.fillFromSuggestion(event.target, false);
+    }
+
+    fillFromSuggestion(field, replacePrice) {
+        if (!field.matches('[id$="_name"]')) {
+            return;
+        }
+        const line = this.suggestions.get(field.value.trim().toLowerCase());
+        const row = field.closest('tr');
+        const price = row.querySelector('[id$="_price"]');
+        const unit = row.querySelector('[id$="_unit"]');
+        if (!line || !price || !unit || (!replacePrice && parseAmount(price.value) !== 0)) {
+            return;
+        }
+        // The spelling it was invoiced with, whatever the letter case typed.
+        field.value = line.name;
+        unit.value = line.unit;
+        price.value = line.price;
+        this.recalculate();
     }
 
     addItem() {
