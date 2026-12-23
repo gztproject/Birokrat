@@ -19,7 +19,9 @@ class InvoiceItemType extends AbstractType
         ))
         ->add('name', TextType::class, array(        		
         		'label' => false,
-        		'attr' => ['class' => 'form-control nameInput'],
+        		// "list" names the suggestions list in the invoice form (dashboard/invoice/_form.html.twig).
+        		// The browser's own memory of earlier entries would cover it.
+        		'attr' => ['class' => 'form-control nameInput', 'list' => 'invoice-item-suggestions', 'autocomplete' => 'off'],
         ))
         ->add('quantity', NumberType::class, array(
         		'label' => false,

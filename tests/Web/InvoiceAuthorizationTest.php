@@ -368,6 +368,28 @@ class InvoiceAuthorizationTest extends WebTestCase
         );
     }
 
+    public function testStrangerCannotReadAnotherCompanysInvoiceLineSuggestions(): void
+    {
+        $this->client->request('POST', '/dashboard/invoice/getItemSuggestions', [
+            'issuerId' => $this->world->victimOrg->getId()->toString(),
+        ]);
+        $body = (string) $this->client->getResponse()->getContent();
+        $this->assertRejected(
+            'Invoice line suggestions',
+            str_contains($body, 'Consulting') ? 'response included lines the other company invoiced: '.$body.' ' : ''
+        );
+    }
+
+    public function testMemberCanReadOwnInvoiceLineSuggestions(): void
+    {
+        $this->client->loginUser($this->world->owner);
+        $this->client->request('POST', '/dashboard/invoice/getItemSuggestions', [
+            'issuerId' => $this->world->victimOrg->getId()->toString(),
+        ]);
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Consulting', (string) $this->client->getResponse()->getContent());
+    }
+
     private function logIn(User $user): void
     {
         $crawler = $this->client->request('GET', '/login');

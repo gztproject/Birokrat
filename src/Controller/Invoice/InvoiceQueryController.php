@@ -8,6 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Invoice\Invoice;
 use App\Repository\Invoice\InvoiceRepository;
+use App\Repository\Invoice\InvoiceItemRepository;
+use Symfony\Component\Form\Extension\Core\DataTransformer\NumberToLocalizedStringTransformer;
 use App\Entity\Invoice\InvoiceNumberFactory;
 use App\Entity\Organization\Organization;
 use Qipsius\TCPDFBundle\Controller\TCPDFController;
@@ -96,6 +98,40 @@ class InvoiceQueryController extends AbstractController
     					)
     			)
     			);
+    }
+
+    /**
+     * Lines the issuer has invoiced before, for the suggestions in the invoice form.
+     */
+    #[Route(path: "/dashboard/invoice/getItemSuggestions", methods: ["POST"], name: "invoice_getItemSuggestions")]
+    public function getItemSuggestions(Request $request, ManagerRegistry $doctrine, InvoiceItemRepository $items): JsonResponse
+    {
+    	$issuer = $doctrine->getRepository(Organization::class)->findOneBy(['id'=>$request->request->get('issuerId', null)]);
+    	// These are the contents of the issuer's invoices: the same check as for opening one.
+    	if (!$issuer instanceof Organization || !$this->isGranted(OrganizationMemberVoter::MEMBER, $issuer)) {
+    		return $this->issuerNotAccessible();
+    	}
+
+    	// The price as the form's own price field writes it, so that a suggestion put into
+    	// the field is read back as the same number.
+    	$priceFormat = new NumberToLocalizedStringTransformer();
+    	$data = array_map(
+    			static fn (array $line): array => [
+    					'name' => $line['name'],
+    					'unit' => $line['unit'],
+    					'price' => $priceFormat->transform((float) $line['price']),
+    			],
+    			$items->findSuggestions($issuer)
+    	);
+
+    	return new JsonResponse(
+    			array(
+    					array(
+    							'status'=>'ok',
+    							'data'=>$data
+    					)
+    			)
+    	);
     }
 
     private function issuerNotAccessible(): JsonResponse
