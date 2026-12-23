@@ -12,6 +12,10 @@
     </div>
 
     <div class="row">
+        {{ form_row(form.registrationNumber, {row_attr: {class: 'col-md-7 mb-3'}}) }}
+    </div>
+
+    <div class="row">
         {{ form_row(form.address.line1, {row_attr: {class: 'col-md-4 mb-3'}}) }}
         {{ form_row(form.address.line2, {row_attr: {class: 'col-md-4 mb-3'}}) }}
         {{ form_row(form.address.post, {row_attr: {class: 'col-md-4 mb-3'}}) }}
