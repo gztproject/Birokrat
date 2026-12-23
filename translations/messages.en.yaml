@@ -168,6 +168,7 @@ action:
   exportXlsx: "Export .xlsx"
   login: "Sign in"
   pdf: "Download PDF"
+  eslog: "e-SLOG XML"
   print: "Print"
   reject: "Reject"
   send: "Send"
@@ -201,8 +202,10 @@ delete_user_modal:
   title: "Are you sure you want to delete this user?"
 
 help:
+  registrationNumber: "The number from the Slovenian Business Register (AJPES). An e-invoice needs it."
   invoice:
     issueDate: "Date the invoice is issued"
+    eslog: "Download the invoice as an e-SLOG 2.0 e-invoice. Birokrat does not send the file anywhere."
   login: "Sign in"
   admin_users: "Add and edit users and their permissions."
   admin_updates: "Check for and install new versions of Birokrat."
@@ -221,6 +224,14 @@ invoice:
   email_body_default: "Please find the invoice attached."
   mail_redirected: "Development or test environment: outgoing mail is redirected to %address%."
   not_sent: "The invoice was not sent."
+  eslog:
+    not_issued: "The e-SLOG export is not possible: the invoice is not issued."
+    vat_registered_issuer: "The e-SLOG export is not possible: the issuer is registered for VAT, and Birokrat does not charge VAT on invoices."
+    missing_registration_number: "The e-SLOG export is not possible: the invoice has no registration number of the issuer. Enter it on the organization; it applies to invoices issued after that."
+    missing_tax_number: "The e-SLOG export is not possible: the invoice has no eight-digit tax number of the issuer."
+    missing_country: "The e-SLOG export is not possible: the invoice has no country for the issuer or the recipient."
+    missing_account: "The e-SLOG export is not possible: the invoice has no valid IBAN of the issuer."
+    no_lines: "The e-SLOG export is not possible: the invoice has no lines."
 
 konto:
   no_kontos_found: "No accounts found."
@@ -358,6 +369,7 @@ label:
   sum: "Amount"
   surname: "Last name"
   taxNumber: "Tax number"
+  registrationNumber: "Registration number"
   taxable: "VAT registered"
   toPay: "Amount due"
   total: "Total"

@@ -88,7 +88,7 @@ class OrganizationController extends AbstractController
         	$address = null;
         	foreach($adr as $a)
         	{
-        		if($a != null && $a->getLine2() == $c->address->line2 && $a->getPost() == $c->address->post)
+        		if($a != null && $a->getLine2() == $c->address->line2 && $a->getPost() === $c->address->post)
         		{
         			$address = $a;
         		}
@@ -160,7 +160,7 @@ class OrganizationController extends AbstractController
             $address = null;
             foreach($adr as $a)
             {
-            	if($a != null && $a->getLine2() == $updateCommand->address->line2 && $a->getPost() == $updateCommand->address->post)
+            	if($a != null && $a->getLine2() == $updateCommand->address->line2 && $a->getPost() === $updateCommand->address->post)
             	{
             		$address = $a;
             	}

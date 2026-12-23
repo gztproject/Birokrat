@@ -23,6 +23,9 @@
                 <a href="{{ path('invoice_pdf', {'id': invoice.id}) }}" target="_blank" class="btn btn-sm btn-outline-success">
                     <i class="fa fa-file-pdf" aria-hidden="true"></i> {{ 'action.pdf'|trans }}
                 </a>
+                <a href="{{ path('invoice_eslog', {'id': invoice.id}) }}" class="btn btn-sm btn-outline-success" title="{{ 'help.invoice.eslog'|trans }}">
+                    <i class="fa fa-file-code" aria-hidden="true"></i> {{ 'action.eslog'|trans }}
+                </a>
                 <a href="{{ path('invoice_print', {'id': invoice.id}) }}" target="_blank" class="btn btn-sm btn-outline-success">
                     <i class="fa fa-print" aria-hidden="true"></i> {{ 'action.print'|trans }}
                 </a>
