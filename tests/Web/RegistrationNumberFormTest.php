@@ -53,15 +53,26 @@ class RegistrationNumberFormTest extends WebTestCase
     {
         $this->client->loginUser($this->world->admin);
 
-        // A street no other row has: the partner form compares the posts of
-        // addresses that share a street with ==, which fails on two posts of
-        // the same shape (rows left by other tests).
-        $this->submit('/dashboard/partner/'.$this->world->victimPartnerId.'/edit', 'partner', '7654321000', [
-            'address' => ['line1' => 'Ulica '.bin2hex(random_bytes(6))],
-        ]);
+        $this->submit('/dashboard/partner/'.$this->world->victimPartnerId.'/edit', 'partner', '7654321000');
 
         $this->assertResponseRedirects();
         $this->assertSame('7654321000', $this->find(Partner::class, $this->world->victimPartnerId)->getRegistrationNumber());
+    }
+
+    public function testPartnerIsSavedWhenAnotherPostHasAnAddressOnTheSameStreet(): void
+    {
+        // A second world brings its own post with an address on the same street.
+        $container = static::getContainer();
+        (new InvoiceAuthorizationWorld($container->get(EntityManagerInterface::class), $container->get(UserPasswordHasherInterface::class)))->load();
+        $this->client->loginUser($this->world->admin);
+        $before = $this->find(Partner::class, $this->world->victimPartnerId)->getAddress()->getId()->toString();
+
+        $this->submit('/dashboard/partner/'.$this->world->victimPartnerId.'/edit', 'partner', '7654321000');
+
+        $this->assertResponseRedirects();
+        $partner = $this->find(Partner::class, $this->world->victimPartnerId);
+        $this->assertSame('7654321000', $partner->getRegistrationNumber());
+        $this->assertSame($before, $partner->getAddress()->getId()->toString(), 'The partner keeps its own address.');
     }
 
     public function testARegistrationNumberLongerThanTheColumnIsRefused(): void
@@ -75,17 +86,13 @@ class RegistrationNumberFormTest extends WebTestCase
         $this->assertNull($this->find(Organization::class, $id)->getRegistrationNumber());
     }
 
-    /**
-     * @param array<string, array<string, string>> $other further values of the form
-     */
-    private function submit(string $url, string $formName, string $registrationNumber, array $other = []): void
+    private function submit(string $url, string $formName, string $registrationNumber): void
     {
         $crawler = $this->client->request('GET', $url);
         $this->assertResponseIsSuccessful();
         $form = $crawler->filter('form[name="'.$formName.'"]')->form();
         $values = $form->getPhpValues();
         $values[$formName]['registrationNumber'] = $registrationNumber;
-        $values[$formName] = array_replace_recursive($values[$formName], $other);
         $this->client->request($form->getMethod(), $form->getUri(), $values);
     }
 
