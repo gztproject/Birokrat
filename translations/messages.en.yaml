@@ -251,6 +251,7 @@ delete_organization_modal:
   title: "Delete organization"
 
 label:
+  no_matches: "No matches"
   delete_organization: "Delete organization"
   organizationData: "Organization"
   "no.": "no."
