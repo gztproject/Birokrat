@@ -451,3 +451,19 @@ tax:
     notice_period: "Pick a period within one calendar year for the flat-rate calculation. The return below uses actual expenses."
     notice_mixed: "The selected organizations are not one flat-rate taxpayer (different tax numbers, tax regimes or insurance). The return below uses actual expenses."
     notice_no_rules: "No flat-rate rules are entered for %year% (config/packages/tax_rules.yaml). The return below uses actual expenses."
+
+statement:
+  column:
+    current: "current year"
+    previous: "previous year"
+  difference:
+    title: "The balance sheet does not balance (%column%)."
+    text: "Assets exceed liabilities by %amount% €. A difference means an account with a balance has no line, or the entries themselves do not balance."
+  unmapped:
+    title: "Accounts without a line (%column%)."
+    balance: "These accounts have a balance but the form has no line for them; the balance sheet leaves them out."
+    income: "These accounts have a turnover but the form has no line for them; the statement's result therefore differs from the ledger's."
+  result:
+    computed: "The owner's income (AOP 070/071) is worked out from this year's income and expenses: %amount% €."
+    booked: "Result already booked on accounts of groups 80, 82, 89 and 93: %amount% €."
+    prior: "Results of earlier years that were never closed are added to AOP 060: %amount% €."

@@ -28,6 +28,7 @@ use App\Entity\Settings\OrganizationSettings;
 use App\Entity\Transaction\Transaction;
 use App\Entity\User\User;
 use App\Service\Ledger\BankFeeFactory;
+use App\Service\Report\FinancialStatements;
 use App\Tests\Support\SmokeFixtures;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
@@ -429,11 +430,12 @@ final class RejectedSupplierBillLedgerTest extends WebTestCase
         };
 
         $organizationIds = [$orgId];
+        $statements = new FinancialStatements($this->em);
 
         return [
             'overview' => $call('getOverviewReport', $organizationIds, $from, $to, $this->em),
-            'bilanca' => $call('getBilancaReport', $organizationIds, $to, $this->em),
-            'turnout' => $call('getTurnoutReport', $organizationIds, $from, $to, $this->em),
+            'bilanca' => $statements->balanceSheet($organizationIds, new \DateTimeImmutable('2026-12-31 23:59:59')),
+            'turnout' => $statements->incomeStatement($organizationIds, new \DateTimeImmutable('2026-01-01 00:00:00'), new \DateTimeImmutable('2026-12-31 23:59:59')),
             'ddd' => $call('getDDDReport', $organizationIds, $from, $to, $this->em),
             'kontos' => $call('getKontoReport', $organizationIds, $from, $to, $this->em)['kontos'],
         ];

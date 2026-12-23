@@ -296,3 +296,19 @@ tax:
     notice_period: "Za izračun z normiranimi odhodki izberite obdobje znotraj enega koledarskega leta. Spodaj je obračun po dejanskih odhodkih."
     notice_mixed: "Izbrane organizacije niso en zavezanec z normiranimi odhodki (različne davčne številke, načini obdavčitve ali zavarovanja). Spodaj je obračun po dejanskih odhodkih."
     notice_no_rules: "Za leto %year% pravila za normirane odhodke niso vnesena (config/packages/tax_rules.yaml). Spodaj je obračun po dejanskih odhodkih."
+
+statement:
+  column:
+    current: "tekoče leto"
+    previous: "preteklo leto"
+  difference:
+    title: "Bilanca ni uravnotežena (%column%)."
+    text: "Sredstva presegajo obveznosti do virov sredstev za %amount% €. Razlika pomeni, da kateri od kontov s stanjem ni zajet v nobeni postavki ali da knjižbe niso uravnotežene."
+  unmapped:
+    title: "Konti brez postavke (%column%)."
+    balance: "Ti konti imajo stanje, a jih obrazec ne zajema; v bilanci niso upoštevani."
+    income: "Ti konti imajo promet, a jih obrazec ne zajema; izid v izkazu je zato drugačen kot v glavni knjigi."
+  result:
+    computed: "Podjetnikov dohodek (AOP 070/071) je izračunan iz prihodkov in odhodkov tekočega leta: %amount% €."
+    booked: "Že knjižen izid na kontih skupin 80, 82, 89 in 93: %amount% €."
+    prior: "Izidi prejšnjih let, ki niso bili preknjiženi, so prišteti k AOP 060: %amount% €."

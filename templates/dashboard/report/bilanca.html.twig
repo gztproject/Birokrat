@@ -22,6 +22,14 @@
 <h2 class="report-section-title">Priloga 3</h2>
 <h3 class="report-section-title">Podatki iz bilance stanja</h3>
 
+{{ include('dashboard/report/_statement_checks.html.twig', {
+    kind: 'balance',
+    reports: [
+        { report: bilancaReportThisYear, label: 'statement.column.current'|trans },
+        { report: bilancaReportLastYear, label: 'statement.column.previous'|trans },
+    ],
+}) }}
+
 <div class="row">
 	<div class="col-sm-12">
 		<table>

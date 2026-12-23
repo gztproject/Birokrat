@@ -9,17 +9,16 @@ use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Organization\Organization;
 use App\Entity\Transaction\Transaction;
 use App\Entity\Report\DDDDDD;
-use App\Entity\Report\Bilanca;
 use App\Repository\Transaction\TransactionRepository;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Ramsey\Uuid\Uuid;
-use App\Entity\Report\Turnout;
 use App\Entity\Konto\Enumerators\KontoTypes;
 use App\Security\OrganizationScope;
 use App\Entity\Report\FlatRateReturn;
 use App\Service\Report\DddDddXmlWriter;
+use App\Service\Report\FinancialStatements;
 use App\Service\Report\FlatRateRegime;
 use App\Service\Report\FlatRateStatus;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -128,33 +127,46 @@ class ReportController extends AbstractController
     }
 
     #[Route(path: "/dashboard/report/blianca", methods: ["GET"], name: "report_bilanca")]
-    public function bilancaReport(Request $request, EntityManagerInterface $em, OrganizationScope $orgScope): Response
+    public function bilancaReport(Request $request, OrganizationScope $orgScope, FinancialStatements $statements): Response
     {
-        $dateTo = $request->query->get('dateTo', null);
-        $dateToLY = strtotime(date("c", $dateTo) . "-1 year");
+        $dateTo = $this->filterDate($request->query->get('dateTo', null));
         $orgId = $request->query->get('organization', null);
         $orgIds = $orgScope->ids($orgId === "" ? null : $orgId);
 
         return $this->render('dashboard/report/bilanca.html.twig', [
-            'bilancaReportThisYear' => $this->getBilancaReport($orgIds, $dateTo, $em),
-            'bilancaReportLastYear' => $this->getBilancaReport($orgIds, $dateToLY, $em)
+            'bilancaReportThisYear' => $statements->balanceSheet($orgIds, $dateTo),
+            'bilancaReportLastYear' => $statements->balanceSheet($orgIds, $this->yearBefore($dateTo ?? new \DateTimeImmutable())),
         ]);
     }
 
     #[Route(path: "/dashboard/report/turnout", methods: ["GET"], name: "report_turnout")]
-    public function izkazIzidaReport(Request $request, EntityManagerInterface $em, OrganizationScope $orgScope): Response
+    public function izkazIzidaReport(Request $request, OrganizationScope $orgScope, FinancialStatements $statements): Response
     {
-        $dateFrom = $request->query->get('dateFrom', null);
-        $dateFromLY = strtotime(date("c", $dateFrom) . "-1 year");
-        $dateTo = $request->query->get('dateTo', null);
-        $dateToLY = strtotime(date("c", $dateTo) . "-1 year");
+        $dateFrom = $this->filterDate($request->query->get('dateFrom', null));
+        $dateTo = $this->filterDate($request->query->get('dateTo', null));
         $orgId = $request->query->get('organization', null);
         $orgIds = $orgScope->ids($orgId === "" ? null : $orgId);
 
         return $this->render('dashboard/report/turnout.html.twig', [
-            'turnoutReportThisYear' => $this->getTurnoutReport($orgIds, $dateFrom, $dateTo, $em),
-            'turnoutReportLastYear' => $this->getTurnoutReport($orgIds, $dateFromLY, $dateToLY, $em)
+            'turnoutReportThisYear' => $statements->incomeStatement($orgIds, $dateFrom, $dateTo),
+            'turnoutReportLastYear' => $statements->incomeStatement(
+                $orgIds,
+                $this->yearBefore($dateFrom ?? new \DateTimeImmutable('@0')),
+                $this->yearBefore($dateTo ?? new \DateTimeImmutable()),
+            ),
         ]);
+    }
+
+    /**
+     * The same day a year earlier; 29 February goes back to 28 February, not on to 1 March.
+     */
+    private function yearBefore(\DateTimeImmutable $date): \DateTimeImmutable
+    {
+        $year = (int) $date->format('Y') - 1;
+        $month = (int) $date->format('n');
+        $day = min((int) $date->format('j'), (int) (new \DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month)))->format('t'));
+
+        return $date->setDate($year, $month, $day);
     }
 
     private function getOverviewReport(array $organizationIds, ?String $dateFrom, ?String $dateTo, EntityManagerInterface $em): array
@@ -573,368 +585,6 @@ class ReportController extends AbstractController
         $report->v = 0;
 
         $report->recalculate();
-        return $report;
-    }
-
-    private function getBilancaReport(array $organizationIds, ?String $date, EntityManagerInterface $em): Bilanca
-    {
-        $report = new Bilanca();
-        $qb = $em->createQueryBuilder();
-        $qb->select([
-            'k.id',
-            'kc.number AS categoryNumber',
-            'k.name',
-            'k.number AS kontoNumber',
-            'k.type AS type',
-            'SUM(CASE WHEN t.debitKonto = k.id THEN t.sum ELSE 0 END) AS debit',
-            'SUM(CASE WHEN t.creditKonto = k.id THEN t.sum ELSE 0 END) AS credit'
-        ])
-            ->from('App\Entity\Konto\Konto', 'k', 'k.id')
-            ->leftJoin('App\Entity\Konto\KontoCategory', 'kc', 'WITH', 'k.category = kc.id')
-            ->leftJoin('App\Entity\Transaction\Transaction', 't', 'WITH', 't.debitKonto = k.id OR t.creditKonto = k.id')
-            ->Where('t.hidden = 0');
-        $this->restrictToOrganizations($qb, 't.organization', $organizationIds);
-        if ($date !== null)
-            $qb->andWhere('t.date <= :date');
-        $qb->groupBy('k.id');
-        // if ($dateFrom !== null)
-        // $qb->setParameter ( 'dateFrom', date ( 'Y-m-d G:i:s', $dateFrom ) );
-        if ($date !== null)
-            $qb->setParameter('date', date('Y-m-d G:i:s', $date));
-        $query = $qb->getQuery();
-        $result = $query->getArrayResult();
-
-        foreach ($result as $res) {
-            switch ($res['categoryNumber']) {
-                case 0:
-                case 8:
-                    $report->p004 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 2:
-                case 3:
-                case 4:
-                case 5:
-                    $report->p010 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 1:
-                    $report->p018 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 6:
-                    $report->p020 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 7:
-                    $report->p024 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 8:
-                    $report->p027 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 67:
-                    $report->p033 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 30:
-                case 31:
-                case 32:
-                    $report->p035 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 60:
-                    $report->p036 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 61:
-                case 63:
-                    $report->p037 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 65:
-                case 66:
-                    $report->p038 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 17:
-                    $report->p041 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 18:
-                    $report->p045 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 12:
-                case 14:
-                case 15:
-                case 16:
-                    $report->p048 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 10:
-                case 11:
-                    $report->p052 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 19:
-                    $report->p053 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 90:
-                    $report->p058 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 98:
-                    $report->p080 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 21:
-                    $report->p086 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 27:
-                    $report->p087 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 22:
-                case 23:
-                case 24:
-                case 25:
-                case 26:
-                case 28:
-                    $report->p091 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 29:
-                    $report->p095 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 94:
-                    $report->p067 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 95:
-                    $report->p301 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-            }
-
-            switch ($res['kontoNumber']) {
-                case 1:
-                    $report->p010 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    $report->p004 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 7:
-                    $report->p009 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    $report->p004 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 80:
-                case 81:
-                    $report->p010 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    $report->p004 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    $report->p027 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 76:
-                case 77:
-                case 78:
-                    $report->p024 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    $report->p045 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit']; // Not really sure but we don't really use this kontos anyway.
-                    break;
-                case 131:
-                    $report->p004 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 132:
-                    $report->p039 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 86:
-                    $report->p048 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    $report->p027 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 990:
-                case 991:
-                case 992:
-                case 993:
-                case 994:
-                    $report->p054 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 918:
-                    $report->p060a += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 919:
-                    $report->p060b += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 935:
-                    $report->p070 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 937:
-                    $report->p071 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 960:
-                case 961:
-                case 962:
-                case 963:
-                case 964:
-                case 965:
-                case 969:
-                    $report->p073 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 966:
-                case 967:
-                case 968:
-                    $report->p074 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 974:
-                case 975:
-                case 976:
-                case 979:
-                    $report->p076 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 970:
-                case 971:
-                case 972:
-                case 973:
-                    $report->p087 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 995:
-                case 996:
-                case 997:
-                case 998:
-                case 999:
-                    $report->p096 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-            }
-        }
-
-        $report->calculate();
-        return $report;
-    }
-
-    private function getTurnoutReport(array $organizationIds, ?String $dateFrom, ?String $dateTo, EntityManagerInterface $em): Turnout
-    {
-        $report = new Turnout();
-        $qb = $em->createQueryBuilder();
-        $qb->select([
-            'k.id',
-            'kc.number AS categoryNumber',
-            'k.name',
-            'k.number AS kontoNumber',
-            'k.type AS type',
-            'SUM(CASE WHEN t.debitKonto = k.id THEN t.sum ELSE 0 END) AS debit',
-            'SUM(CASE WHEN t.creditKonto = k.id THEN t.sum ELSE 0 END) AS credit'
-        ])
-            ->from('App\Entity\Konto\Konto', 'k', 'k.id')
-            ->leftJoin('App\Entity\Konto\KontoCategory', 'kc', 'WITH', 'k.category = kc.id')
-            ->leftJoin('App\Entity\Transaction\Transaction', 't', 'WITH', '(t.debitKonto = k.id OR t.creditKonto = k.id)')
-            ->Where('t.hidden = 0');
-        $this->restrictToOrganizations($qb, 't.organization', $organizationIds);
-        if ($dateFrom !== null)
-            $qb->andWhere('t.date >= :dateFrom');
-        if ($dateTo !== null)
-            $qb->andWhere('t.date <= :dateTo');
-        $qb->groupBy('k.id');
-        if ($dateFrom !== null)
-            $qb->setParameter('dateFrom', date('Y-m-d G:i:s', $dateFrom));
-        if ($dateTo !== null)
-            $qb->setParameter('dateTo', date('Y-m-d G:i:s', $dateTo));
-        $query = $qb->getQuery();
-        $result = $query->getArrayResult();
-
-        foreach ($result as $res) {
-            switch ($res['categoryNumber']) {
-                case 60:
-                case 63:
-                    $sum = $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    $report->p121 += $sum > 0 ? $sum : 0;
-                    $report->p122 += $sum < 0 ? $sum : 0;
-                    break;
-                case 79:
-                    $report->p123 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 40:
-                    $report->p130 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 41:
-                    $report->p134 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 43:
-                    $report->p145 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 44:
-                    $report->p148b += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-            }
-
-            switch ($res['kontoNumber']) {
-                case 760:
-                case 762:
-                    $report->p111 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 761:
-                case 763:
-                    $report->p115 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 619:
-                    $sum = $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    $report->p121 += $sum > 0 ? $sum : 0;
-                    $report->p122 += $sum < 0 ? $sum : 0;
-                    break;
-                case 768:
-                    $report->p124 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 764:
-                case 765:
-                case 766:
-                case 767:
-                case 769:
-                    $report->p125 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 702:
-                    $report->p129 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 470:
-                case 471:
-                case 473:
-                case 475:
-                case 476:
-                case 477:
-                    $report->p140 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 472:
-                    $report->p141 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 474:
-                    $report->p142 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 478:
-                    $report->p143 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 720:
-                    $report->p146 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 721:
-                    $report->p147 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 484:
-                    $report->p148a += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 785:
-                    $report->p179 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 489:
-                case 486:
-                    $report->p148b += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 770:
-                case 771:
-                case 772:
-                case 773:
-                    $report->p155 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 774:
-                case 775:
-                    $report->p160 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 776:
-                case 777:
-                    $report->p163 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 748:
-                    $report->p168 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 450:
-                    $report->p169 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit']; // Not sure if this should be here but we need to account for it somewhere...
-                    break;
-                case 743:
-                    $report->p169 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 746:
-                    $report->p174 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-                case 789:
-                    $report->p180 += $res['type'] == KontoTypes::active ? $res['debit'] - $res['credit'] : $res['credit'] - $res['debit'];
-                    break;
-            }
-        }
-
-        $report->calculate();
         return $report;
     }
 

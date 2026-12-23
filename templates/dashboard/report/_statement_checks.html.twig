@@ -1,0 +1,33 @@
+{#
+    Checks shown above a statement, so a figure the ledger does not explain is visible instead of hidden in a total.
+    reports: the statements shown (this year, last year), each with its column label
+    kind: 'balance' or 'income'
+#}
+{% for column in reports %}
+    {% set report = column.report %}
+    {% if kind == 'balance' and report.difference != 0 %}
+        <div class="alert alert-danger" role="alert" data-check="difference">
+            <strong>{{ 'statement.difference.title'|trans({'%column%': column.label}) }}</strong>
+            {{ 'statement.difference.text'|trans({'%amount%': report.difference|money_amount}) }}
+        </div>
+    {% endif %}
+    {% if report.unmapped is not empty %}
+        <div class="alert alert-warning" role="alert" data-check="unmapped">
+            <strong>{{ 'statement.unmapped.title'|trans({'%column%': column.label}) }}</strong>
+            {{ ('statement.unmapped.' ~ kind)|trans }}
+            <ul class="mb-0">
+                {% for account in report.unmapped %}
+                    <li>{{ account.number }} {{ account.name }}: {{ account.balance|money_amount }} €</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+{% endfor %}
+{% if kind == 'balance' %}
+    {% set current = reports|first.report %}
+    <p class="text-muted small" data-check="result">
+        {{ 'statement.result.computed'|trans({'%amount%': current.yearResult|money_amount}) }}
+        {% if current.bookedResult != 0 %}{{ 'statement.result.booked'|trans({'%amount%': current.bookedResult|money_amount}) }}{% endif %}
+        {% if current.priorResults != 0 %}{{ 'statement.result.prior'|trans({'%amount%': current.priorResults|money_amount}) }}{% endif %}
+    </p>
+{% endif %}

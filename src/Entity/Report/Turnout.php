@@ -230,7 +230,17 @@ class Turnout {
 	/**
 	 * 46 189 ŠTEVILO MESECEV POSLOVANJA
 	 */
-	public $p189 = 0;
+	public $p189 = 12;
+	/**
+	 * Income and expense accounts with a turnover that no line picks up (credit minus debit).
+	 *
+	 * @var list<array{number: int, group: int, name: string, balance: float}>
+	 */
+	public $unmapped = [];
+	/**
+	 * Their sum: what the result below is missing compared with the ledger.
+	 */
+	public $unmappedResult = 0;
 	public function calculate(): void {
 		$this->p110 = $this->p111 + $this->p115 + $this->p118;
 
@@ -265,6 +275,5 @@ class Turnout {
 		$this->p183 = $interm < 0 ? - $interm : 0;
 
 		$this->p188 = 0;
-		$this->p189 = 12;
 	}
 }

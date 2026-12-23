@@ -22,6 +22,14 @@
 <h2 class="report-section-title">Priloga 4</h2>
 <h3 class="report-section-title">Podatki iz izkaza poslovnega izida</h3>
 
+{{ include('dashboard/report/_statement_checks.html.twig', {
+    kind: 'income',
+    reports: [
+        { report: turnoutReportThisYear, label: 'statement.column.current'|trans },
+        { report: turnoutReportLastYear, label: 'statement.column.previous'|trans },
+    ],
+}) }}
+
 <div class="row">
 	<div class="col-sm-12">
 		<table>
