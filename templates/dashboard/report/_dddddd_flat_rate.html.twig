@@ -1,0 +1,66 @@
+{# Priloga 1 - VI of the DDD-DDD return: income tax on flat-rate expenses. Line texts follow the FURS form. #}
+{% set lines = [
+    {no: '1.', key: 'e10', text: 'PRIHODKI, ugotovljeni po računovodskih predpisih, od tega:'},
+    {no: '1.1', key: 'e20', text: 'Dohodki, od katerih je bil odtegnjen davek na viru, vključno z davčnim odtegljajem', sub: true},
+    {no: '2.', key: null, text: 'Popravek prihodkov na raven davčno priznanih – zmanjšanja'},
+    {no: '3.', key: null, text: 'Popravek prihodkov na raven davčno priznanih – povečanja'},
+    {no: '4.', key: 'e130', text: 'DAVČNO PRIZNANI PRIHODKI (1 – 2 + 3)', strong: true},
+    {no: '8.', key: 'e500', text: 'DAVČNO PRIZNANI ODHODKI (normirani odhodki)', strong: true},
+    {no: '9.', key: 'e510', text: 'RAZLIKA med davčno priznanimi prihodki in normiranimi odhodki (4 – 8)'},
+    {no: '11.', key: null, text: 'Povečanje davčne osnove zaradi sprememb računovodskih usmeritev, popravkov napak in prevrednotenj'},
+    {no: '12.', key: null, text: 'Povečanje davčne osnove'},
+    {no: '13.', key: 'e630', text: 'DAVČNA OSNOVA (9 + 11 + 12)', strong: true},
+    {no: '16.', key: 'e763', text: 'OSNOVA ZA IZRAČUN DOHODNINE (13)'},
+    {no: '20.', key: 'e780', text: 'DOHODNINA (16 x davčna stopnja)', strong: true},
+    {no: '21.', key: null, text: 'Odbitek tujega davka'},
+    {no: '22.', key: null, text: 'Povečanje davka zaradi spremembe odbitka tujega davka'},
+    {no: '23.', key: 'e810', text: 'DAVČNA OBVEZNOST (20 – 21 + 22)', strong: true},
+    {no: '24.', key: 'e820', text: 'Zmanjšanje davčne obveznosti za plačani znesek odtegnjenega davka'},
+    {no: '25.', key: 'e830', text: 'Obračunana akontacija dohodnine od dohodka iz dejavnosti'},
+    {no: '26.', key: 'e840', text: 'OBVEZNOST ZA DOPLAČILO DOHODNINE (23 – 24 – 25); če je > 0', strong: true},
+    {no: '27.', key: 'e850', text: 'PREVEČ OBRAČUNANA DOHODNINA (23 – 24 – 25); če je < 0', strong: true},
+    {no: '28.', key: 'e860', text: 'OSNOVA ZA DOLOČITEV AKONTACIJE ALI PREDHODNE AKONTACIJE'},
+    {no: '29.', key: 'e870', text: 'Akontacija ali predhodna akontacija (28 x davčna stopnja)'},
+    {no: '30.', key: 'e880', text: 'Obračunski mesečni obrok akontacije ali predhodne akontacije'},
+    {no: '31.', key: 'e890', text: 'Obračunski trimesečni obrok akontacije ali predhodne akontacije'},
+] %}
+<div class="report-scroll">
+
+<h2 class="report-section-title">IZRAČUN DOHODNINE OD DOHODKA IZ DEJAVNOSTI (NORMIRANI)</h2>
+<div class="row">
+	<div class="col-sm-12">
+		<p>
+			{{ 'tax.flatRate.intro'|trans({
+				'%year%': flatRate.year,
+				'%taxpayer%': flatRate.taxpayer.name,
+				'%insurance%': (flatRate.insuredFromActivity ? 'tax.setting.insured' : 'tax.setting.not_insured')|trans,
+			}) }}
+		</p>
+		<p class="d-flex flex-wrap align-items-center gap-2">
+			{% if flatRate.exportable %}
+				<a href="{{ path('report_dddddd_xml', app.request.query.all) }}" class="btn btn-primary">
+					<i class="fa fa-download" aria-hidden="true"></i> {{ 'tax.flatRate.export'|trans }}
+				</a>
+				<span class="text-muted">{{ 'tax.flatRate.export_help'|trans }}</span>
+			{% else %}
+				<span class="text-muted">{{ 'tax.flatRate.export_needs_year_end'|trans }}</span>
+			{% endif %}
+		</p>
+		<p>Zneski v eurih s centi</p>
+
+		<table class="table table-hover report-table">
+			<tbody>
+				{% for line in lines %}
+				<tr{% if line.strong|default(false) %} class="lblheader2"{% endif %}>
+					<td>{{ line.no }}</td>
+					<td{% if line.sub|default(false) %} class="ps-4"{% endif %}>{{ line.text }}</td>
+					<td class="number">{{ (line.key ? flatRateReport.amount(line.key) : '0.00')|money_amount }} €</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+
+		<p class="text-muted">{{ 'tax.flatRate.rules_note'|trans({'%year%': flatRate.year}) }}</p>
+	</div>
+</div>
+</div>
