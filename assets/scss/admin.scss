@@ -57,6 +57,17 @@
     color: var(--bs-warning-text-emphasis);
 }
 
+.update-result {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.update-result p {
+    margin: 0;
+}
+
 .update-steps {
     list-style: none;
     margin: 0;
