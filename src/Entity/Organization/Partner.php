@@ -53,6 +53,8 @@ class Partner extends LegalEntityBase
 			$this->accountNumber = $c->accountNumber;
 		if($c->bic)
 			$this->bic = $c->bic;
+		if($c->registrationNumber)
+			$this->registrationNumber = $c->registrationNumber;
 		$this->isClient = $c->isClient;
 		$this->isSupplier = $c->isSupplier;
 		$this->invoices = new ArrayCollection();
@@ -86,6 +88,8 @@ class Partner extends LegalEntityBase
 			$this->accountNumber = $c->accountNumber;
 		if($c->bic != null && $c->bic != $this->bic)
 			$this->bic = $c->bic;
+		if($c->registrationNumber != null && $c->registrationNumber != $this->registrationNumber)
+			$this->registrationNumber = $c->registrationNumber;
 		if($c->isClient != null && $c->isClient != $this->isClient)
 			$this->isClient = $c->isClient;
 		if($c->isSupplier != null && $c->isSupplier != $this->isSupplier)
