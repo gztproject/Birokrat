@@ -7,7 +7,9 @@ use App\Entity\Geography\CreateCountryCommand;
 use App\Entity\Geography\CreatePostCommand;
 use App\Entity\Invoice\Enumerators\States;
 use App\Entity\Invoice\Invoice;
+use App\Entity\Organization\Organization;
 use App\Entity\Organization\Partner;
+use App\Entity\Organization\UpdateOrganizationCommand;
 use App\Entity\Organization\UpdatePartnerCommand;
 use App\Entity\User\User;
 use App\Service\Invoice\EslogInvoiceWriter;
@@ -21,7 +23,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 /**
  * An issued invoice keeps its own copy of the client: name, address, country,
  * tax number and registration number as they were on the day of issue. Later
- * changes to the partner do not reach it.
+ * changes to the partner do not reach it, and its page shows the copy.
  */
 class InvoiceIssuedClientDataTest extends WebTestCase
 {
@@ -128,6 +130,60 @@ class InvoiceIssuedClientDataTest extends WebTestCase
         $this->assertSame($copy, $this->clientCopy($invoice));
     }
 
+    public function testThePageOfAnIssuedInvoiceShowsTheClientAndTheIssuerOfThatDay(): void
+    {
+        $this->issueTheDraft();
+        $this->changeClient(function (UpdatePartnerCommand $c, User $admin, EntityManagerInterface $em): void {
+            $c->name = 'Renamed Customer GmbH';
+            $c->shortName = 'RenamedShort';
+            $c->taxNumber = 'U7654321';
+            $c->address = $this->addressInAustria($admin, $em);
+        });
+        $this->changeIssuer('Renamed Issuer d.o.o.', 'SI56999999999999999');
+
+        $this->client->loginUser($this->world->owner);
+        $crawler = $this->client->request('GET', '/dashboard/invoice/'.$this->world->victimDraftId.'/show');
+        $this->assertResponseIsSuccessful();
+
+        $client = $crawler->filter('#invoiceData')->text();
+        $this->assertStringContainsString($this->world->victimCustomer, $client);
+        $this->assertStringContainsString('Trg 1', $client);
+        $this->assertStringContainsString('Slovenija', $client);
+        $this->assertStringNotContainsString('Renamed', $client);
+        $this->assertStringNotContainsString('Graben 1', $client);
+        $this->assertStringNotContainsString('U7654321', $client);
+
+        $issuer = $crawler->filter('#head')->text();
+        $this->assertStringContainsString($this->world->victimOrgName, $issuer);
+        $this->assertStringContainsString($this->world->victimAccount, $issuer);
+        $this->assertStringNotContainsString('Renamed Issuer', $issuer);
+        $this->assertStringNotContainsString('SI56999999999999999', $issuer);
+    }
+
+    public function testThePageOfADraftFollowsTheClientAndTheIssuerAsTheyAreNow(): void
+    {
+        $this->changeClient(function (UpdatePartnerCommand $c, User $admin, EntityManagerInterface $em): void {
+            $c->shortName = 'RenamedShort';
+            $c->taxNumber = 'U7654321';
+            $c->address = $this->addressInAustria($admin, $em);
+        });
+        $this->changeIssuer('Renamed Issuer d.o.o.', 'SI56999999999999999');
+
+        $this->client->loginUser($this->world->owner);
+        $crawler = $this->client->request('GET', '/dashboard/invoice/'.$this->world->victimDraftId.'/show');
+        $this->assertResponseIsSuccessful();
+
+        $client = $crawler->filter('#invoiceData')->text();
+        $this->assertStringContainsString('RenamedShort', $client);
+        $this->assertStringContainsString('Graben 1', $client);
+        $this->assertStringContainsString('U7654321', $client);
+        $this->assertStringNotContainsString('Trg 1', $client);
+
+        $issuer = $crawler->filter('#head')->text();
+        $this->assertStringContainsString('Renamed Issuer d.o.o.', $issuer);
+        $this->assertStringContainsString('SI56999999999999999', $issuer);
+    }
+
     private function issueTheDraft(): void
     {
         $this->client->loginUser($this->world->owner);
@@ -168,6 +224,22 @@ class InvoiceIssuedClientDataTest extends WebTestCase
         $command = new UpdatePartnerCommand();
         $change($command, $admin, $em);
         $partner->update($command, $admin);
+        $em->flush();
+    }
+
+    private function changeIssuer(string $name, string $accountNumber): void
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $issuer = $em->find(Organization::class, $this->world->victimOrg->getId());
+        $admin = $em->find(User::class, $this->world->admin->getId());
+        $this->assertInstanceOf(Organization::class, $issuer);
+        $this->assertInstanceOf(User::class, $admin);
+
+        $command = new UpdateOrganizationCommand();
+        $command->name = $name;
+        $command->accountNumber = $accountNumber;
+        $issuer->update($command, $admin);
         $em->flush();
     }
 
