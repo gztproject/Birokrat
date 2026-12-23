@@ -58,6 +58,7 @@ delete_organization_modal:
   title: "Brisanje organizacije"
 
 label:
+  no_matches: "Ni zadetkov"
   delete_organization: "Izbriši organizacijo"
   organizationData: "Organizacija"
   create:
