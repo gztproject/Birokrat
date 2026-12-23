@@ -273,3 +273,26 @@ partner:
 user:
   deleted_successfully: "Uporabnik je izbrisan."
   saved_successfully: "Uporabnik je shranjen."
+
+tax:
+  setting:
+    heading: "Obdavčitev"
+    flatRateFromYear: "Normirani odhodki od leta"
+    flatRateFromYear_help: "Prvo davčno leto z normiranimi odhodki. Prazno pomeni dejanske odhodke."
+    insuredFromActivity: "Nosilec je obvezno zavarovan iz naslova te dejavnosti (polni s.p.)"
+    regime: "Način ugotavljanja davčne osnove"
+    regime_actual: "Dejanski odhodki"
+    regime_flat_rate: "Normirani odhodki od leta %year%"
+    insured: "zavarovan iz dejavnosti"
+    not_insured: "ni zavarovan iz dejavnosti"
+  flatRate:
+    intro: "Davčno leto %year%, zavezanec %taxpayer% (%insurance%). Prihodki in obračunane akontacije so iz glavne knjige."
+    export: "Izvozi XML za eDavke"
+    export_help: "Datoteko uvozite v eDavke, tam jo preverite in podpišete. Birokrat ničesar ne odda."
+    export_needs_year_end: "Izvoz za eDavke je na voljo, ko se izbrano obdobje konča 31. decembra."
+    export_unavailable: "Izvoz DDD-DDD ni mogoč: izberite enega zavezanca z normiranimi odhodki in obdobje znotraj enega leta, ki se konča 31. decembra."
+    export_tax_number: "Izvoz DDD-DDD ni mogoč: organizacija nima osemmestne davčne številke."
+    rules_note: "Izračun uporablja pravila za leto %year% iz config/packages/tax_rules.yaml. Pred oddajo jih preverite pri FURS."
+    notice_period: "Za izračun z normiranimi odhodki izberite obdobje znotraj enega koledarskega leta. Spodaj je obračun po dejanskih odhodkih."
+    notice_mixed: "Izbrane organizacije niso en zavezanec z normiranimi odhodki (različne davčne številke, načini obdavčitve ali zavarovanja). Spodaj je obračun po dejanskih odhodkih."
+    notice_no_rules: "Za leto %year% pravila za normirane odhodke niso vnesena (config/packages/tax_rules.yaml). Spodaj je obračun po dejanskih odhodkih."

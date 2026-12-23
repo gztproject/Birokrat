@@ -17,6 +17,14 @@
 {% endblock %}
 
 {% block main %}
+{% if flatRate.state in ['period', 'mixed', 'no_rules'] %}
+<div class="alert alert-warning" role="alert">
+	{{ ('tax.flatRate.notice_' ~ flatRate.state)|trans({'%year%': flatRate.year}) }}
+</div>
+{% endif %}
+{% if flatRateReport %}
+{{ include('dashboard/report/_dddddd_flat_rate.html.twig') }}
+{% else %}
 <div class="report-scroll">
 
 <h2 class="report-section-title">IZRAČUN AKONTACIJE DOHODNINE OD DOHODKA IZ DEJAVNOSTI
@@ -1080,6 +1088,7 @@
 	</div>
 </div>
 </div>
+{% endif %}
 {% endblock %}
 
 {% block javascripts %}

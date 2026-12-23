@@ -428,3 +428,26 @@ partner:
   deleted_successfully: "The partner was deleted."
   no_partners_found: "No partners found."
   updated_successfully: "The partner was saved."
+
+tax:
+  setting:
+    heading: "Taxation"
+    flatRateFromYear: "Flat-rate expenses from year"
+    flatRateFromYear_help: "The first tax year on flat-rate expenses. Empty means actual expenses."
+    insuredFromActivity: "The owner is compulsorily insured from this activity (full-time sole trader)"
+    regime: "How the tax base is worked out"
+    regime_actual: "Actual expenses"
+    regime_flat_rate: "Flat-rate expenses from %year%"
+    insured: "insured from the activity"
+    not_insured: "not insured from the activity"
+  flatRate:
+    intro: "Tax year %year%, taxpayer %taxpayer% (%insurance%). Revenue and advances charged come from the ledger."
+    export: "Export XML for eDavki"
+    export_help: "Import the file into eDavki, then check and sign it there. Birokrat submits nothing."
+    export_needs_year_end: "The eDavki export is available once the chosen period ends on 31 December."
+    export_unavailable: "The DDD-DDD export is not possible: pick one flat-rate taxpayer and a period within one year that ends on 31 December."
+    export_tax_number: "The DDD-DDD export is not possible: the organization has no eight-digit tax number."
+    rules_note: "The calculation uses the rules for %year% from config/packages/tax_rules.yaml. Check them against FURS before filing."
+    notice_period: "Pick a period within one calendar year for the flat-rate calculation. The return below uses actual expenses."
+    notice_mixed: "The selected organizations are not one flat-rate taxpayer (different tax numbers, tax regimes or insurance). The return below uses actual expenses."
+    notice_no_rules: "No flat-rate rules are entered for %year% (config/packages/tax_rules.yaml). The return below uses actual expenses."
