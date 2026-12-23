@@ -25,6 +25,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * the other acceptable outcome. These tests fail while a negative journal line
  * is saved and then omitted from the income statement only.
  *
+ * The line books cash against domestic sales, so the balance sheet's cash
+ * (AOP 052) and the income statement's sales (AOP 111) move by the same amount.
+ *
  * Not covered here: invoice, incoming-invoice, travel, and lunch flows can also
  * copy an amount onto a transaction. Bank cost is dropped when it is not positive.
  */
@@ -270,11 +273,11 @@ class NegativeJournalAmountReportTest extends WebTestCase
 
         $this->client->request('GET', '/dashboard/report/blianca?'.$query);
         $this->assertResponseIsSuccessful();
-        $balance = $this->amountForRow('036');
+        $balance = $this->amountForRow('052');
 
         $this->client->request('GET', '/dashboard/report/turnout?'.$query);
         $this->assertResponseIsSuccessful();
-        $income = round($this->amountForRow('121') + $this->amountForRow('122'), 2);
+        $income = $this->amountForRow('111');
 
         return ['balance' => $balance, 'income' => $income];
     }
@@ -309,18 +312,18 @@ class NegativeJournalAmountReportTest extends WebTestCase
     private function createReportKontos(User $actor): array
     {
         $classCommand = new class extends CreateKontoClassCommand {};
-        $classCommand->number = 6;
+        $classCommand->number = 7;
         $classCommand->name = 'Report class';
         $classCommand->description = 'Report class';
         $class = new KontoClass($classCommand, $actor);
 
         $categoryCommand = new class extends CreateKontoCategoryCommand {};
-        $categoryCommand->number = 60;
-        $categoryCommand->name = 'Inventory change';
-        $categoryCommand->description = 'Inventory change';
+        $categoryCommand->number = 76;
+        $categoryCommand->name = 'Sales';
+        $categoryCommand->description = 'Sales';
         $category = $class->createCategory($categoryCommand, $actor);
 
-        $credit = $category->createKonto($this->kontoCommand(6000, 'Inventory', KontoTypes::passive), $actor);
+        $credit = $category->createKonto($this->kontoCommand(7600, 'Domestic sales', KontoTypes::passive), $actor);
 
         $debitClassCommand = new class extends CreateKontoClassCommand {};
         $debitClassCommand->number = 1;
@@ -329,7 +332,7 @@ class NegativeJournalAmountReportTest extends WebTestCase
         $debitClass = new KontoClass($debitClassCommand, $actor);
 
         $debitCategoryCommand = new class extends CreateKontoCategoryCommand {};
-        $debitCategoryCommand->number = 1;
+        $debitCategoryCommand->number = 10;
         $debitCategoryCommand->name = 'Cash';
         $debitCategoryCommand->description = 'Cash';
         $debitCategory = $debitClass->createCategory($debitCategoryCommand, $actor);

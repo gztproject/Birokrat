@@ -45,6 +45,9 @@
     <a class="app-nav-link app-nav-sub{% if current_route == 'report_turnout' %} active{% endif %}" href="{{ path('report_turnout') }}">
         {{ 'menu.turnout'|trans }}
     </a>
+    <a class="app-nav-link app-nav-sub{% if current_route == 'report_statistics' %} active{% endif %}" href="{{ path('report_statistics') }}">
+        {{ 'menu.statistics'|trans }}
+    </a>
 
     <a class="app-nav-link{% if current_route starts with 'partner_' %} active{% endif %}" href="{{ path('partner_index') }}">
         <i class="fa fa-address-book" aria-hidden="true"></i> {{ 'menu.clients'|trans }}

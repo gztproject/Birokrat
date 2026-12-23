@@ -234,6 +234,29 @@ class Bilanca {
 	 * 47 096 Zabilančne obveznosti
 	 */
 	public $p096 = 0;
+	/**
+	 * Assets minus liabilities. Anything but zero means an account with a
+	 * balance has no line; the sheet no longer hides that in the result.
+	 */
+	public $difference = 0;
+	/**
+	 * Accounts with a balance that no line picks up (debit minus credit).
+	 *
+	 * @var list<array{number: int, group: int, name: string, balance: float}>
+	 */
+	public $unmapped = [];
+	/**
+	 * Income minus expenses of the sheet's year that no closing entry has moved yet.
+	 */
+	public $yearResult = 0;
+	/**
+	 * Result already booked on the result accounts (groups 80, 89, 93).
+	 */
+	public $bookedResult = 0;
+	/**
+	 * Income minus expenses of earlier years that were never closed, shown within AOP 060b.
+	 */
+	public $priorResults = 0;
 	public function calculate(): void {
 		$this->p085 = $this->p086 + $this->p087 + $this->p091;
 
@@ -259,12 +282,6 @@ class Bilanca {
 
 		$this->p001 = $this->p002 + $this->p032 + $this->p053;
 
-		$interm = $this->p001 - $this->p055;
-		$this->p070 = $interm > 0 ? $interm : 0;
-		$this->p071 = $interm < 0 ? - $interm : 0;
-
-		$this->p056 = $this->p058 + $this->p060a + $this->p060b + $this->p067 + $this->p301 + $this->p070 - $this->p071;
-
-		$this->p055 = $this->p056 + $this->p072 + $this->p075 + $this->p085 + $this->p095;
+		$this->difference = round($this->p001 - $this->p055, 2);
 	}
 }

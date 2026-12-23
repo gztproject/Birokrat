@@ -1,0 +1,139 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'report_index' %}
+
+{% block stylesheets %}
+{{ parent() }}
+{{ encore_entry_link_tags('css/report') }}
+{% endblock %}
+
+{% block toolbar %}
+    {{ include('components/_page_header.html.twig', { title: 'menu.statistics'|trans }) }}
+    {{ include('dashboard/report/_report_nav.html.twig') }}
+{% endblock %}
+
+{% block filters %}
+    <form class="filter-panel" data-controller="org-filter" data-org-filter-all-label-value="{{ 'label.all_organizations'|trans }}" data-action="submit->org-filter#apply">
+        <div class="filter-field filter-field-wide">
+            <label class="form-label" for="organizationPicker">{{ 'label.organization'|trans }}</label>
+            <select id="organizationPicker" class="form-select" name="organization" data-org-filter-target="organization" data-action="change->org-filter#onOrganizationChange"></select>
+        </div>
+    </form>
+{% endblock %}
+
+{% block main %}
+{% set labels = {
+    revenue: 'statistics.revenue'|trans,
+    expenses: 'statistics.expenses'|trans,
+    result: 'statistics.result'|trans,
+    averagePerYear: 'statistics.tile.average'|trans,
+    growthPerYear: 'statistics.tile.growth'|trans,
+    growthNeedsYears: 'statistics.tile.growth_needs_years'|trans,
+    bestMonth: 'statistics.tile.best_month'|trans,
+    bestQuarter: 'statistics.tile.best_quarter'|trans,
+    yearToDate: 'statistics.tile.year_to_date'|trans,
+    quarter: 'statistics.quarter_prefix'|trans,
+    compareTitle: 'statistics.chart.compare_title'|trans,
+    timelineTitle: 'statistics.chart.timeline_title'|trans,
+    monthlyRevenue: 'statistics.chart.monthly_revenue'|trans,
+    quarterlyRevenue: 'statistics.chart.quarterly_revenue'|trans,
+    rollingAverage: 'statistics.chart.rolling_average'|trans,
+    others: 'statistics.clients.others'|trans,
+    largestClient: 'statistics.clients.largest'|trans,
+    noInvoices: 'statistics.clients.none'|trans,
+} %}
+<div class="statistics"
+     data-controller="statistics"
+     data-statistics-data-value="{{ statistics|json_encode|e('html_attr') }}"
+     data-statistics-labels-value="{{ labels|json_encode|e('html_attr') }}"
+     data-statistics-locale-value="{{ app.request.locale }}">
+
+    <p class="text-muted" data-statistics-target="empty" hidden>{{ 'statistics.empty'|trans }}</p>
+
+    <div data-statistics-target="content">
+        <div class="stat-controls">
+            <div class="stat-control-group" role="group" aria-label="{{ 'statistics.years'|trans }}" data-statistics-target="years"></div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'statistics.view'|trans }}">
+                <button type="button" class="btn btn-outline-secondary" data-statistics-target="mode" data-action="statistics#setMode" data-statistics-mode-param="compare">{{ 'statistics.mode.compare'|trans }}</button>
+                <button type="button" class="btn btn-outline-secondary" data-statistics-target="mode" data-action="statistics#setMode" data-statistics-mode-param="timeline">{{ 'statistics.mode.timeline'|trans }}</button>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'statistics.granularity'|trans }}">
+                <button type="button" class="btn btn-outline-secondary" data-statistics-target="granularity" data-action="statistics#setGranularity" data-statistics-granularity-param="month">{{ 'statistics.by_month'|trans }}</button>
+                <button type="button" class="btn btn-outline-secondary" data-statistics-target="granularity" data-action="statistics#setGranularity" data-statistics-granularity-param="quarter">{{ 'statistics.by_quarter'|trans }}</button>
+            </div>
+        </div>
+
+        <div class="stat-tiles">
+            {% for tile in 1..4 %}
+                <div class="stat-tile">
+                    <div class="stat-tile-label" data-statistics-target="tileLabel"></div>
+                    <div class="stat-tile-value" data-statistics-target="tileValue"></div>
+                    <div class="stat-tile-note" data-statistics-target="tileNote"></div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <section class="stat-section">
+            <h2 class="stat-heading" data-statistics-target="title"></h2>
+            <div class="stat-legend" data-statistics-target="legend"></div>
+            <div class="stat-chart">
+                <svg role="img" aria-label="{{ 'statistics.chart.aria'|trans }}" data-statistics-target="chart"></svg>
+                <div class="stat-tooltip" data-statistics-target="tooltip" hidden></div>
+            </div>
+        </section>
+
+        {% if flatRateLimit %}
+            <section class="stat-section stat-limit{% if flatRateLimit.revenue > flatRateLimit.limit %} stat-limit-over{% endif %}" data-flat-rate-limit>
+                <div class="stat-limit-head">
+                    <h2 class="stat-heading">{{ 'statistics.limit.title'|trans({'%year%': flatRateLimit.year}) }}</h2>
+                    <span>{{ 'statistics.limit.used'|trans({'%revenue%': flatRateLimit.revenue|money_amount, '%limit%': flatRateLimit.limit|money_amount}) }}</span>
+                </div>
+                <div class="stat-meter" role="meter" aria-valuemin="0" aria-valuemax="{{ flatRateLimit.limit }}" aria-valuenow="{{ flatRateLimit.revenue }}" aria-label="{{ 'statistics.limit.title'|trans({'%year%': flatRateLimit.year}) }}">
+                    <div class="stat-meter-fill" style="width: {{ flatRateLimit.percent|number_format(2, '.', '') }}%"></div>
+                    {% for band in flatRateLimit.bands|slice(0, flatRateLimit.bands|length - 1) %}
+                        <div class="stat-meter-mark" style="left: {{ band.position|number_format(2, '.', '') }}%"></div>
+                    {% endfor %}
+                </div>
+                <p class="stat-limit-note">
+                    {% for band in flatRateLimit.bands %}
+                        {{ 'statistics.limit.band'|trans({'%percent%': band.percent, '%upTo%': band.upTo|money_amount}) }}
+                    {% endfor %}
+                    {{ 'statistics.limit.above'|trans }}
+                </p>
+            </section>
+        {% endif %}
+
+        <div class="stat-columns">
+            <section class="stat-section">
+                <h2 class="stat-heading">{{ 'statistics.yearly.title'|trans }}</h2>
+                <div class="stat-legend">
+                    <span class="stat-legend-item"><span class="stat-swatch stat-series-1"></span>{{ 'statistics.revenue'|trans }}</span>
+                    <span class="stat-legend-item"><span class="stat-swatch stat-series-2"></span>{{ 'statistics.expenses'|trans }}</span>
+                    <span class="stat-legend-item"><span class="stat-swatch stat-series-3"></span>{{ 'statistics.result'|trans }}</span>
+                </div>
+                <div class="stat-chart">
+                    <svg role="img" aria-label="{{ 'statistics.yearly.aria'|trans }}" data-statistics-target="bars"></svg>
+                </div>
+                <table class="report-table stat-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'label.year'|trans }}</th>
+                            <th scope="col">{{ 'statistics.revenue'|trans }}</th>
+                            <th scope="col">{{ 'statistics.expenses'|trans }}</th>
+                            <th scope="col">{{ 'statistics.result'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody data-statistics-target="table"></tbody>
+                </table>
+            </section>
+            <section class="stat-section">
+                <h2 class="stat-heading">{{ 'statistics.clients.title'|trans }}</h2>
+                <p class="stat-legend" data-statistics-target="clientsNote"></p>
+                <div class="stat-clients" data-statistics-target="clients"></div>
+            </section>
+        </div>
+
+        <p class="text-muted small">{{ 'statistics.source'|trans }}</p>
+    </div>
+</div>
+{% endblock %}

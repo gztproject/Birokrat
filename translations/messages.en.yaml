@@ -73,6 +73,7 @@ title:
   travelExpense: "Travel expense"
 
 menu:
+  statistics: Statistics
   settings: Settings
   updates: Updates
   dddddd: DDD-DDD
@@ -475,3 +476,62 @@ tax:
     notice_period: "Pick a period within one calendar year for the flat-rate calculation. The return below uses actual expenses."
     notice_mixed: "The selected organizations are not one flat-rate taxpayer (different tax numbers, tax regimes or insurance). The return below uses actual expenses."
     notice_no_rules: "No flat-rate rules are entered for %year% (config/packages/tax_rules.yaml). The return below uses actual expenses."
+
+statement:
+  column:
+    current: "current year"
+    previous: "previous year"
+  difference:
+    title: "The balance sheet does not balance (%column%)."
+    text: "Assets exceed liabilities by %amount% €. A difference means an account with a balance has no line, or the entries themselves do not balance."
+  unmapped:
+    title: "Accounts without a line (%column%)."
+    balance: "These accounts have a balance but the form has no line for them; the balance sheet leaves them out."
+    income: "These accounts have a turnover but the form has no line for them; the statement's result therefore differs from the ledger's."
+  result:
+    computed: "The owner's income (AOP 070/071) is worked out from this year's income and expenses: %amount% €."
+    booked: "Result already booked on accounts of groups 80, 82, 89 and 93: %amount% €."
+    prior: "Results of earlier years that were never closed are added to AOP 060: %amount% €."
+
+statistics:
+  empty: "The ledger has no entries yet to draw statistics from."
+  years: "Years shown"
+  view: "View"
+  granularity: "Period"
+  by_month: "By month"
+  by_quarter: "By quarter"
+  quarter_prefix: "Q"
+  revenue: "Revenue"
+  expenses: "Expenses"
+  result: "Result"
+  source: "Revenue, expenses and result come from the ledger (classes 4 and 7), as in the income statement. Clients come from issued and paid invoices by date of issue."
+  mode:
+    compare: "Compare years"
+    timeline: "Multi-year timeline"
+  tile:
+    average: "Average per year"
+    growth: "Growth per year"
+    growth_needs_years: "Choose at least two finished years"
+    best_month: "Best month"
+    best_quarter: "Best quarter"
+    year_to_date: "%year% is still under way"
+  chart:
+    compare_title: "Revenue, years side by side"
+    timeline_title: "Revenue"
+    monthly_revenue: "Monthly revenue"
+    quarterly_revenue: "Quarterly revenue"
+    rolling_average: "Rolling yearly average"
+    aria: "Line chart of revenue by month or quarter for the chosen years. Yearly amounts are in the table below."
+  yearly:
+    title: "Revenue, expenses and result by year"
+    aria: "Bar chart of revenue, expenses and result by year. The amounts are in the table below."
+  clients:
+    title: "Clients by invoiced amount"
+    largest: "Largest client: %share% of the invoiced amount"
+    others: "%count% others"
+    none: "No invoices were issued in the chosen years."
+  limit:
+    title: "Flat-rate expense limit %year%"
+    used: "%revenue% € of %limit% €"
+    band: "%percent% % expenses up to %upTo% € of revenue."
+    above: "Revenue above the limit earns no flat-rate expenses."
