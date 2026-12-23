@@ -40,6 +40,17 @@
 {% endblock %}
 
 {% block main %}
+        {# Once issued, an invoice shows the issuer and the client as copied onto it that day, like its PDF; a draft follows them as they are now. #}
+        {% set stored = invoice.State >= 20 %}
+        {% set issuerName = stored ? invoice.issuerName : invoice.issuer.name %}
+        {% set issuerAddressLines = stored ? invoice.issuerFormattedAddress : invoice.issuer.address.getFullFormattedAddress %}
+        {% set issuerPostName = stored ? invoice.issuerPostName : invoice.issuer.address.post.name %}
+        {% set issuerTaxNumber = stored ? invoice.issuerTaxNumber : invoice.issuer.getFullTaxNumber %}
+        {% set issuerAccountNumber = stored ? invoice.issuerAccountNumber : invoice.issuer.getAccountNumber %}
+        {% set issuerBic = stored ? invoice.issuerBic : invoice.issuer.getBic %}
+        {% set recepientName = stored ? invoice.recepientName : invoice.recepient.shortName %}
+        {% set recepientAddressLines = stored ? invoice.recepientFormattedAddress : invoice.recepient.address.getFullFormattedAddress %}
+        {% set recepientTaxNumber = stored ? invoice.recepientTaxNumber : invoice.recepient.getFullTaxNumber %}
         <div class="container-fluid">
             <div class="invoice-document">
             <div class='row' id='head'>
@@ -50,8 +61,8 @@
                             <img class="invoice-logo" src="http://www.gzt.si/Logo_GZT_new_white.png" alt="Logo" height="125"> 
                         </div>
                         <div class='col-sm-9'>                    
-                            <h4>{{ invoice.issuer.name }}</h4>
-                            {% for line in invoice.issuer.address.getFullFormattedAddress %}
+                            <h4>{{ issuerName }}</h4>
+                            {% for line in issuerAddressLines %}
                                 {{ line }}</br>
                             {% endfor %}              
                         </div>  
@@ -61,9 +72,9 @@
                     WWW:        {{ invoice.issuer.getWww }} </br>      
                     E-mail:     {{ invoice.issuer.getEmail }} </br>    
                     GSM:        {{ invoice.issuer.getMobile }} </br>
-                    Davčna št.:  {{ invoice.issuer.getFullTaxNumber }}        </br>
-                    TRR:        {{ invoice.issuer.getAccountNumber }}  </br>
-                    BIC:        {{ invoice.issuer.getBic }}      </br>                    
+                    Davčna št.:  {{ issuerTaxNumber }}        </br>
+                    TRR:        {{ issuerAccountNumber }}  </br>
+                    BIC:        {{ issuerBic }}      </br>                    
                 </div>
             </div>
             </br></br>
@@ -71,18 +82,18 @@
             <div class='row' id='invoiceData'>            
                 <div class='col-md-7'>
                     Naročnik:</br></br>
-                    <h4>{{ invoice.recepient.shortName }}</h4>
-                    {% for line in invoice.recepient.address.getFullFormattedAddress %}
+                    <h4>{{ recepientName }}</h4>
+                    {% for line in recepientAddressLines %}
                     {{ line }}</br>
                     {% endfor %}
                     </br></br>
-                    Davčna št.: {{ invoice.recepient.getFullTaxNumber }}
+                    Davčna št.: {{ recepientTaxNumber }}
                     
                     
                 </div>
                 <div class='col-md-5'>
                     <h4>RAČUN št.: {{ invoice.number }}</h4>
-                    {{ invoice.issuer.address.post.name }}, {{ invoice.dateOfIssueString }}</br></br>
+                    {{ issuerPostName }}, {{ invoice.dateOfIssueString }}</br></br>
                     Rok plačila: {{ invoice.dueInDays }} dni</br>
                     Zapade: {{ invoice.dueDateString }}</br>
                     Sklic/referenca: {{ invoice.referenceNumber }}</br>
