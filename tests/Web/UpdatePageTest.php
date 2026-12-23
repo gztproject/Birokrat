@@ -74,6 +74,44 @@ class UpdatePageTest extends WebTestCase
         $this->assertSelectorExists('[data-controller="update-badge"]');
     }
 
+    public function testThePageCanShowWhyAnUpdateDidNotInstall(): void
+    {
+        $this->client->loginUser($this->fixtures['admin']);
+
+        $crawler = $this->client->request('GET', '/admin/update');
+
+        $this->assertResponseIsSuccessful();
+        // The pre-flight check is a step of its own, before the checkout.
+        $steps = $crawler->filter('[data-step]')->each(static fn ($step) => $step->attr('data-step'));
+        $this->assertSame(
+            ['requirements', 'fetch', 'preflight', 'checkout', 'composer', 'frontend', 'uploads', 'migrate', 'cache'],
+            $steps,
+        );
+        $this->assertSelectorExists('[data-update-target="result"][hidden]');
+
+        $page = $crawler->filter('[data-controller="update"]');
+        $texts = [
+            'data-update-start-failed-status-value' => ['__STATUS__'],
+            'data-update-start-failed-hint-value' => ['Update.sh'],
+            'data-update-start-failed-forbidden-value' => [],
+            'data-update-rolling-back-value' => [],
+            'data-update-result-unchanged-value' => ['__VERSION__'],
+            'data-update-result-rolled-back-value' => ['__STEP__', '__VERSION__'],
+            'data-update-result-rollback-failed-value' => ['__STEP__', 'Update.sh'],
+            'data-update-result-migrations-value' => [],
+            'data-update-result-uploads-value' => [],
+        ];
+        foreach ($texts as $attribute => $mustContain) {
+            $text = (string) $page->attr($attribute);
+            $this->assertNotSame('', $text, $attribute);
+            // An untranslated message shows as its key.
+            $this->assertStringStartsNotWith('update.', $text, $attribute);
+            foreach ($mustContain as $needle) {
+                $this->assertStringContainsString($needle, $text, $attribute);
+            }
+        }
+    }
+
     public function testUserCannotOpenThePageOrChangeTheChannel(): void
     {
         $this->client->loginUser($this->fixtures['user']);

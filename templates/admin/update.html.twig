@@ -16,12 +16,21 @@
     data-update-token-value="{{ csrf_token('admin_update') }}"
     data-update-check-failed-value="{{ 'update.checkFailed'|trans }}"
     data-update-start-failed-value="{{ 'update.startFailed'|trans }}"
+    data-update-start-failed-status-value="{{ 'update.startFailedStatus'|trans({'%status%': '__STATUS__'}) }}"
+    data-update-start-failed-hint-value="{{ 'update.startFailedHint'|trans }}"
+    data-update-start-failed-forbidden-value="{{ 'update.startFailedForbidden'|trans }}"
     data-update-already-running-value="{{ 'update.alreadyRunning'|trans }}"
     data-update-connection-lost-value="{{ 'update.connectionLost'|trans }}"
     data-update-confirm-value="{{ 'update.confirm'|trans({'%version%': '__VERSION__'}) }}"
     data-update-up-to-date-value="{{ 'update.upToDate'|trans }}"
     data-update-none-value="{{ 'update.none'|trans }}"
     data-update-available-value="{{ 'update.available'|trans({'%version%': '__VERSION__'}) }}"
+    data-update-rolling-back-value="{{ 'update.rollingBack'|trans }}"
+    data-update-result-unchanged-value="{{ 'update.result.unchanged'|trans({'%version%': '__VERSION__'}) }}"
+    data-update-result-rolled-back-value="{{ 'update.result.rolledBack'|trans({'%step%': '__STEP__', '%version%': '__VERSION__'}) }}"
+    data-update-result-rollback-failed-value="{{ 'update.result.rollbackFailed'|trans({'%step%': '__STEP__'}) }}"
+    data-update-result-migrations-value="{{ 'update.result.migrations'|trans }}"
+    data-update-result-uploads-value="{{ 'update.result.uploads'|trans }}"
 >
     <div class="update-card">
         <div class="update-channel">
@@ -89,9 +98,11 @@
         </div>
         <p data-update-target="progressLabel"></p>
         <p data-update-target="runningNotice">{{ 'update.running'|trans }}</p>
+        <div class="alert update-result" data-update-target="result" role="alert" hidden></div>
         <ol class="update-steps">
             <li data-step="requirements" data-state="pending">{{ 'update.step.requirements'|trans }}</li>
             <li data-step="fetch" data-state="pending">{{ 'update.step.fetch'|trans }}</li>
+            <li data-step="preflight" data-state="pending">{{ 'update.step.preflight'|trans }}</li>
             <li data-step="checkout" data-state="pending">{{ 'update.step.checkout'|trans }}</li>
             <li data-step="composer" data-state="pending">{{ 'update.step.composer'|trans }}</li>
             <li data-step="frontend" data-state="pending">{{ 'update.step.frontend'|trans }}</li>
