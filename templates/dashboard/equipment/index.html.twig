@@ -1,0 +1,44 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'equipment_index' %}
+
+{% block toolbar %}
+    {{ include('components/_page_header.html.twig', {
+        title: 'title.equipment'|trans,
+        count: pagination.getTotalItemCount,
+        action_url: path('equipment_new'),
+        action_label: 'action.create_equipment'|trans,
+        extra_actions: '<a href="' ~ path('equipment_import') ~ '" class="btn btn-sm btn-outline-secondary"><i class="fa fa-file-import" aria-hidden="true"></i> ' ~ ('action.import_spreadsheet'|trans|e) ~ '</a>'
+    }) }}
+{% endblock %}
+
+{% block filters %}
+    {{ include('dashboard/equipment/_filter.html.twig') }}
+{% endblock %}
+
+{% block main %}
+    <div class="kpi-grid equipment-totals">
+        <div class="kpi-card">
+            <div class="kpi-label">{{ 'equipment.total.pieces'|trans }}</div>
+            <div class="kpi-value">{{ totals.pieces }}</div>
+            <div class="kpi-meta">{{ 'equipment.total.lines'|trans({'%count%': totals.lines}) }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">{{ 'equipment.total.purchaseValue'|trans }}</div>
+            <div class="kpi-value">{{ totals.purchaseValue | money }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">{{ 'equipment.total.bookValue'|trans }}</div>
+            <div class="kpi-value">{{ totals.bookValue | money }}</div>
+            <div class="kpi-meta">{{ 'equipment.total.bookValueHint'|trans }}</div>
+        </div>
+    </div>
+    <div class="bs-component">
+    {{ include('dashboard/equipment/_table.html.twig', {
+            items: pagination,
+            infinite: true,
+            page: pagination.currentPageNumber,
+            last_page: last_page,
+        }, with_context = false) }}
+    </div>
+{% endblock %}

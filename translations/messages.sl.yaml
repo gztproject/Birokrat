@@ -52,6 +52,17 @@ title:
   pay_invoice: "Plačilo računa"
   reject_invoice: "Zavrnitev računa"
   travelExpense: "Potni strošek"
+  equipment: "Oprema"
+  equipment_new: "Nova oprema"
+  equipment_edit: "Urejanje opreme %name%"
+  equipment_import: "Uvoz inventure iz preglednice"
+  rentalPriceList: "Cenik izposoje"
+  rentalProduct_new: "Nova postavka cenika"
+  rentalProduct_edit: "Urejanje postavke %name%"
+  rentalProduct_import: "Uvoz cenika izposoje iz preglednice"
+  rentals: "Izposoje"
+  rental_new: "Nova izposoja"
+  rental_edit: "Urejanje izposoje"
 
 delete_organization_modal:
   body: "NEVARNO! Ali res želite izbrisati organizacijo?"
@@ -125,6 +136,49 @@ label:
   signaturePicture: "Podpis"
   travelStop: "Postanki"
   travel_stops: "Postanki"
+  inventoryNumber: "Inventarna številka"
+  inventoryNumberShort: "Inv. št."
+  manufacturer: "Proizvajalec"
+  model: "Model"
+  serialNumber: "Serijska številka"
+  serialNumberShort: "S/N"
+  category: "Kategorija"
+  purchaseDate: "Datum nabave"
+  purchasePrice: "Nabavna cena"
+  depreciationRate: "Amortizacijska stopnja (% na leto)"
+  depreciation: "Amortizacija"
+  bookValue: "Knjižna vrednost"
+  quantityShort: "Kos"
+  pieces: "kos"
+  equipment: "Oprema"
+  rentedAs: "Postavka cenika izposoje"
+  notRented: "Se ne izposoja"
+  writeOffReason: "Razlog odpisa"
+  search: "Iskanje"
+  all: "Vse"
+  spreadsheet: "Preglednica"
+  ownEquipment: "Lastna oprema"
+  hiredFrom: "Najeto pri partnerju"
+  chargedPerDay: "Zaračuna se na dan"
+  rentableQuantity: "Količina za izposojo"
+  replacementValue: "Vrednost opreme"
+  priceFirstDay: "Najemnina 1. dan"
+  priceExtraDay: "Dodatni dan"
+  supplierPriceFirstDay: "Cena partnerja 1. dan"
+  supplierPriceExtraDay: "Cena partnerja dodatni dan"
+  supplierPrice: "Cena partnerja"
+  inRegister: "V inventarju"
+  onPriceList: "Na ceniku (aktivno)"
+  freeLine: "Prosta postavka"
+  priceListItem: "Postavka cenika"
+  rental: "Izposoja"
+  rentalTitle: "Naziv (dogodek)"
+  rentalFrom: "Od"
+  rentalTo: "Do"
+  rentalDays: "Število dni"
+  rentalPeriod: "Termin"
+  returnedOn: "Vrnjeno dne"
+  subtotal: "Vmesna vsota"
 
 action:
   add:
@@ -157,6 +211,24 @@ action:
   remove_row: "Odstrani vrstico"
   remove_stop: "Odstrani postanek"
   show_partner: "Pokaži partnerja"
+  create_equipment: "Dodaj opremo"
+  import_spreadsheet: "Uvozi preglednico"
+  import: "Uvozi"
+  write_off: "Odpiši"
+  restore_equipment: "Prekliči odpis"
+  delete_equipment: "Izbriši"
+  create_rentalProduct: "Dodaj postavko"
+  show_inactive: "Pokaži neaktivne"
+  hide_inactive: "Skrij neaktivne"
+  create_rental: "Nova izposoja"
+  show_all_rentals: "Pokaži vse"
+  show_open_rentals: "Samo odprte"
+  add_rental_line: "Dodaj postavko"
+  confirm_rental: "Potrdi izposojo"
+  create_rental_invoice: "Ustvari račun"
+  reopen_rental: "Ponovno odpri"
+  cancel_rental: "Prekliči izposojo"
+  mark_returned: "Vrnjeno"
 
 body:
   delete:
@@ -183,6 +255,10 @@ menu:
   dddddd: DDD-DDD
   bilanca: Bilanca
   turnout: Izkaz
+  equipment: "Oprema"
+  equipmentRegister: "Inventar"
+  rentalPriceList: "Cenik izposoje"
+  rentals: "Izposoje"
 
 help:
   recipientList: "Ime <naslov@domena.si>; drugi@domena.si"
@@ -203,6 +279,12 @@ help:
   scan: "PDF, PNG ali JPG, največ 8 MB."
   transaction_hidden: "Skrita knjižba ni vključena v pregled, bilanco, izkaz in davčni povzetek."
   travel_stops: "Postanke vnesite po vrsti, od začetka do cilja. Razdalja se meri od prejšnjega postanka."
+  depreciationRate: "Prazno pomeni privzeto: 50 % na leto za opremo nad 500 €, cenejša se odpiše ob nabavi. Tudi 0 pomeni odpis ob nabavi."
+  spreadsheetFile: "Datoteka .ods, .xlsx ali .xls, največ 5 MB. Prebere se prvi list."
+  hiredFrom: "Izberite partnerja, če opreme nimate sami in jo za stranko najamete pri njem. Takšna postavka ni v inventarju."
+  chargedPerDay: "Izklopite za postavke, ki se zaračunajo enkrat ne glede na število dni, na primer prevoz na kilometer ali delo."
+  rentableQuantity: "Koliko kosov je lahko hkrati izposojenih. Prazno pomeni brez omejitve."
+  priceExtraDay: "Prazno pomeni 20 % najemnine za prvi dan."
 
 Save: Shrani
 
@@ -388,3 +470,102 @@ statistics:
     used: "%revenue% € od %limit% €"
     band: "%percent% % odhodkov do %upTo% € prihodkov."
     above: "Prihodki nad mejo ne prinašajo normiranih odhodkov."
+
+equipment:
+  total:
+    pieces: "Kosov opreme"
+    lines: "%count% vpis|%count% vpisa|%count% vpisi|%count% vpisov"
+    purchaseValue: "Nabavna vrednost"
+    bookValue: "Knjižna vrednost"
+    bookValueHint: "Izračun po amortizacijskih stopnjah, brez knjiženja"
+  search_placeholder: "Proizvajalec, model, S/N, inv. št., opomba"
+  status:
+    active: "V uporabi"
+    writtenOff: "Odpisano"
+    writtenOffOn: "Odpisano %date%"
+  none_found: "Ni opreme."
+  age: "%count% leto|%count% leti|%count% leta|%count% let"
+  depreciation:
+    yearly: "%rate% % na leto"
+    atPurchase: "Odpis ob nabavi"
+    year: "Leto"
+    charge: "Amortizacija"
+    left: "Preostanek"
+    notPosted: "Vrednosti so informativne. Birokrat amortizacije ne knjiži; knjižite jo ročno."
+  write_off:
+    title: "Odpis opreme"
+  write_off_needs_date: "Vnesite datum odpisa."
+  delete:
+    title: "Izbris opreme"
+    body: "Ali res želite izbrisati ta vpis? Če oprema le ni več v uporabi, jo raje odpišite, da ostane v evidenci."
+  deleted: "Oprema je izbrisana."
+  inventory_number_taken: "Ta inventarna številka je že v uporabi."
+  product_of_other_organization: "Postavka cenika pripada drugi organizaciji."
+  import:
+    done: "Uvoženih vpisov: %imported%. Preskočenih, ker so že v inventarju: %skipped%."
+    open_register: "Odpri inventar"
+    intro: "Naložite preglednico z inventuro. Vsaka vrstica postane en vpis. Vrstice, ki so že v inventarju, se preskočijo, zato lahko isto datoteko uvozite večkrat."
+    columns: "Prva vrstica so naslovi stolpcev. Prepoznani stolpci: Številka, Proizvajalec, Model, S/N, Kategorija, Kos, Datum nabave, Nabavna cena, Komentar, Odpis. Obvezen je samo Model. Zapis »12kos« na koncu modela se prebere kot količina."
+    unreadable: "Datoteke ni mogoče prebrati. Potrebna je preglednica .ods, .xlsx ali .xls z naslovno vrstico in stolpcem Model."
+    warning:
+      no_model: "vrstica nima modela in ni uvožena"
+      bad_date: "datuma nabave ni mogoče prebrati; vpis je uvožen brez njega"
+      bad_write_off: "datuma odpisa ni mogoče prebrati; vpis je uvožen kot neodpisan"
+
+import:
+  row: "Vrstica %row%"
+
+rentalProduct:
+  group:
+    own: "Lastna oprema"
+    crossRent: "Najem pri partnerju %partner%"
+  inactive: "Neaktivno"
+  flat: "enkratno, na %unit%"
+  fewer_in_register: "V inventarju je na to postavko vezanih manj kosov, kot jih ponuja cenik."
+  none_found: "Cenik je prazen."
+  equipment: "Oprema iz inventarja"
+  no_equipment: "Na to postavko ni vezana nobena oprema iz inventarja. Povežete jo pri urejanju opreme."
+  import:
+    done: "Uvoženih postavk: %imported%. Preskočenih, ker so že na ceniku: %skipped%."
+    open_list: "Odpri cenik"
+    unknown_owner: "Lastnika »%owner%« ni med partnerji, zato njegove postavke niso uvožene. Dodajte partnerja in uvozite znova."
+    intro: "Naložite preglednico s cenikom izposoje. Postavke z oznako vaše organizacije postanejo lastna oprema, postavke z oznako partnerja pa oprema, ki jo najemate pri njem. Postavke, ki so že na ceniku, se preskočijo."
+    columns: "Prva vrstica so naslovi stolpcev. Prepoznani stolpci: Lastnik (ali prvi stolpec brez naslova), Oprema, Vrednost, Kos, Enota, Najemnina 1. dan, Dodatni dan, Cena partnerja. Obvezna sta Oprema in Najemnina 1. dan. Oznaka lastnika velja za vse vrstice do naslednje oznake."
+    unreadable: "Datoteke ni mogoče prebrati. Potrebna je preglednica .ods, .xlsx ali .xls s stolpcema Oprema in Najemnina 1. dan."
+    warning:
+      no_price: "ni najemnine za prvi dan; vrstica ni uvožena"
+
+rental:
+  state:
+    quote: "Ponudba"
+    confirmed: "Potrjeno"
+    overdue: "Ni vrnjeno"
+    returned: "Vrnjeno"
+    cancelled: "Preklicano"
+    invoiced: "Račun"
+  none_found: "Ni izposoj."
+  days: "%count% dan|%count% dneva|%count% dni|%count% dni"
+  free: "Prosto"
+  lines: "Postavke"
+  unit_price: "Cena za %days%"
+  invoice_line: "%name% (izposoja, %days%)"
+  needs_a_line: "Dodajte vsaj eno postavko."
+  ends_before_it_starts: "Zadnji dan izposoje je pred prvim."
+  product_of_other_organization: "Postavka cenika pripada drugi organizaciji."
+  line_needs_name: "Vnesite naziv ali izberite postavko cenika."
+  line_needs_price: "Vnesite ceno."
+  not_editable: "Te izposoje ni več mogoče urejati: je vrnjena, preklicana ali ima račun."
+  return_needs_date: "Vnesite datum vračila."
+  cancel_invoice_first: "Izposoja ima račun. Najprej prekličite račun."
+  cannot_be_invoiced: "Računa ni mogoče ustvariti: izposoja mora biti potrjena ali vrnjena in še brez računa."
+  cancel:
+    title: "Preklic izposoje"
+    body: "Ali res želite preklicati izposojo? Oprema bo na te dni spet prosta."
+  return:
+    title: "Vračilo opreme"
+  crossRent:
+    title: "Najem pri partnerjih"
+    unpriced: "ni cene"
+  shortage:
+    title: "Na te dni ni dovolj opreme:"
+    line: "%name%: potrebno %needed%, prosto %free%"

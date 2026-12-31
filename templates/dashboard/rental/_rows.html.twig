@@ -1,0 +1,27 @@
+{% for rental in rentals %}
+    <tr>
+        <td>
+            <a class="doc-number" href="{{ path('rental_show', {'id': rental.id}) }}">{{ rental.title ?: ('label.rental'|trans) }}</a>
+            {{ include('dashboard/rental/_state.html.twig', { rental: rental }, with_context = false) }}
+        </td>
+        <td class="col-party">{{ rental.client.shortName ?: rental.client.name }}</td>
+        <td class="col-date">{{ rental.dateFromString }}{% if rental.days > 1 %} – {{ rental.dateToString }}{% endif %} <span class="text-secondary">({{ 'rental.days'|trans({'%count%': rental.days}) }})</span></td>
+        <td class="col-sum money">{{ rental.total | money }}</td>
+        <td class="col-actions text-end">
+            <div class="item-actions">
+                {% if rental.editable %}
+                    <a href="{{ path('rental_edit', {'id': rental.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.edit'|trans }}">
+                        <i class="fa fa-edit" aria-hidden="true"></i> <span class="btn-label">{{ 'action.edit'|trans }}</span>
+                    </a>
+                {% endif %}
+                <a href="{{ path('rental_show', {'id': rental.id}) }}" class="btn btn-sm btn-primary" title="{{ 'action.show'|trans }}">
+                    <span class="btn-label">{{ 'action.show'|trans }}</span>
+                </a>
+            </div>
+        </td>
+    </tr>
+{% else %}
+    {% if empty|default(true) %}
+        {{ include('components/_empty_state.html.twig', { colspan: 5, message: 'rental.none_found'|trans }) }}
+    {% endif %}
+{% endfor %}

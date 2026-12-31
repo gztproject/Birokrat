@@ -1,0 +1,31 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'rental_index' %}
+
+{% block toolbar %}
+    {% set toggle %}
+        {% if show == 'all' %}
+            <a href="{{ path('rental_index') }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-eye-slash" aria-hidden="true"></i> {{ 'action.show_open_rentals'|trans }}</a>
+        {% else %}
+            <a href="{{ path('rental_index', {show: 'all'}) }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-eye" aria-hidden="true"></i> {{ 'action.show_all_rentals'|trans }}</a>
+        {% endif %}
+    {% endset %}
+    {{ include('components/_page_header.html.twig', {
+        title: 'title.rentals'|trans,
+        count: pagination.getTotalItemCount,
+        action_url: path('rental_new'),
+        action_label: 'action.create_rental'|trans,
+        extra_actions: toggle
+    }) }}
+{% endblock %}
+
+{% block main %}
+    <div class="bs-component">
+    {{ include('dashboard/rental/_table.html.twig', {
+            rentals: pagination,
+            infinite: true,
+            page: pagination.currentPageNumber,
+            last_page: last_page,
+        }, with_context = false) }}
+    </div>
+{% endblock %}

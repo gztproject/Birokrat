@@ -49,6 +49,17 @@
         {{ 'menu.statistics'|trans }}
     </a>
 
+    <div class="app-nav-section">{{ 'menu.equipment'|trans }}</div>
+    <a class="app-nav-link app-nav-sub{% if current_route starts with 'equipment_' %} active{% endif %}" href="{{ path('equipment_index') }}">
+        {{ 'menu.equipmentRegister'|trans }}
+    </a>
+    <a class="app-nav-link app-nav-sub{% if current_route starts with 'rentalProduct_' %} active{% endif %}" href="{{ path('rentalProduct_index') }}">
+        {{ 'menu.rentalPriceList'|trans }}
+    </a>
+    <a class="app-nav-link app-nav-sub{% if current_route starts with 'rental_' %} active{% endif %}" href="{{ path('rental_index') }}">
+        {{ 'menu.rentals'|trans }}
+    </a>
+
     <a class="app-nav-link{% if current_route starts with 'partner_' %} active{% endif %}" href="{{ path('partner_index') }}">
         <i class="fa fa-address-book" aria-hidden="true"></i> {{ 'menu.clients'|trans }}
     </a>

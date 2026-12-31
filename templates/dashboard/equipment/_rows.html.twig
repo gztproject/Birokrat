@@ -1,0 +1,34 @@
+{% for item in items %}
+    <tr class="{{ item.writtenOff ? 'table-secondary' }}">
+        <td class="col-equipment">
+            <a class="doc-number" href="{{ path('equipment_show', {'id': item.id}) }}">{{ item.name }}</a>
+            {% if item.writtenOff %}
+                <span class="badge rounded-pill status-badge text-bg-secondary">{{ 'equipment.status.writtenOffOn'|trans({'%date%': item.writtenOffOnString}) }}</span>
+            {% endif %}
+            {# The numbers a piece is told apart by sit under its name instead of taking columns of their own. #}
+            {% if item.inventoryNumber or item.serialNumber %}
+                <div class="equipment-ids">
+                    {%- if item.inventoryNumber %}{{ 'label.inventoryNumberShort'|trans }} {{ item.inventoryNumber }}{% endif -%}
+                    {%- if item.inventoryNumber and item.serialNumber %} · {% endif -%}
+                    {%- if item.serialNumber %}{{ 'label.serialNumberShort'|trans }} {{ item.serialNumber }}{% endif -%}
+                </div>
+            {% endif %}
+        </td>
+        <td class="d-none d-xl-table-cell">{{ item.category }}</td>
+        <td class="col-date">{{ item.purchaseDateString }}</td>
+        <td class="text-end">{{ item.quantity }}</td>
+        <td class="col-sum money">{% if item.purchasePrice is not null %}{{ item.purchasePrice | money }}{% endif %}</td>
+        <td class="col-sum money d-none d-md-table-cell">{% if item.purchasePrice is not null %}{{ item.bookValue | money }}{% endif %}</td>
+        <td class="col-actions text-end">
+            <div class="item-actions">
+                <a href="{{ path('equipment_edit', {'id': item.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.edit'|trans }}">
+                    <i class="fa fa-edit" aria-hidden="true"></i> <span class="btn-label">{{ 'action.edit'|trans }}</span>
+                </a>
+            </div>
+        </td>
+    </tr>
+{% else %}
+    {% if empty|default(true) %}
+        {{ include('components/_empty_state.html.twig', { colspan: 7, message: 'equipment.none_found'|trans }) }}
+    {% endif %}
+{% endfor %}

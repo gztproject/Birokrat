@@ -1,0 +1,43 @@
+{# A plain form: the list is filtered on the server, so it works the same for every page that is loaded on scrolling. #}
+<form class="filter-panel" method="get" action="{{ path('equipment_index') }}">
+    <div class="filter-field filter-field-wide">
+        <label class="form-label" for="equipmentSearch">{{ 'label.search'|trans }}</label>
+        <input id="equipmentSearch" class="form-control" type="search" name="q" value="{{ filter.q }}" placeholder="{{ 'equipment.search_placeholder'|trans }}">
+    </div>
+    <div class="filter-field">
+        <label class="form-label" for="equipmentCategory">{{ 'label.category'|trans }}</label>
+        <select id="equipmentCategory" class="form-select" name="category">
+            <option value="">{{ 'label.all'|trans }}</option>
+            {% for category in categories %}
+                <option value="{{ category }}"{% if category == filter.category %} selected{% endif %}>{{ category }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filter-field">
+        <label class="form-label" for="equipmentStatus">{{ 'label.show'|trans }}</label>
+        <select id="equipmentStatus" class="form-select" name="status">
+            <option value="active"{% if filter.status == 'active' %} selected{% endif %}>{{ 'equipment.status.active'|trans }}</option>
+            <option value="writtenOff"{% if filter.status == 'writtenOff' %} selected{% endif %}>{{ 'equipment.status.writtenOff'|trans }}</option>
+            <option value="all"{% if filter.status == 'all' %} selected{% endif %}>{{ 'label.all'|trans }}</option>
+        </select>
+    </div>
+    {% if organizations|length > 1 %}
+        <div class="filter-field filter-field-wide">
+            <label class="form-label" for="equipmentOrganization">{{ 'label.organization'|trans }}</label>
+            <select id="equipmentOrganization" class="form-select" name="organization">
+                <option value="">{{ 'label.all_organizations'|trans }}</option>
+                {% for organization in organizations %}
+                    <option value="{{ organization.id }}"{% if organization.id == filter.organization %} selected{% endif %}>{{ organization.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endif %}
+    <div class="filter-field filter-field-actions">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-filter" aria-hidden="true"></i> {{ 'label.filter'|trans }}
+        </button>
+        <a href="{{ path('equipment_index') }}" class="btn btn-outline-secondary">
+            <i class="fa fa-times" aria-hidden="true"></i> {{ 'label.clear'|trans }}
+        </a>
+    </div>
+</form>

@@ -1,0 +1,16 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'rental_edit' %}
+
+{% block toolbar %}
+    {{ include('components/_page_header.html.twig', { title: 'title.rental_edit'|trans }) }}
+{% endblock %}
+
+{% block main %}
+    {{ include('dashboard/rental/_form.html.twig', {
+        form: form,
+        rental_id: rental.id,
+        back_url: path('rental_show', {id: rental.id}),
+        button_label: 'action.save'|trans,
+    }, with_context = false) }}
+{% endblock %}

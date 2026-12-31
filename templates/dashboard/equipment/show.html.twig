@@ -1,0 +1,159 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'equipment_show' %}
+
+{% block toolbar %}
+    <div class="page-toolbar">
+        <h1 class="page-title">
+            {{ item.name }}
+            {% if item.writtenOff %}
+                <span class="badge rounded-pill status-badge text-bg-secondary">{{ 'equipment.status.writtenOffOn'|trans({'%date%': item.writtenOffOnString}) }}</span>
+            {% endif %}
+        </h1>
+        <div class="page-toolbar-actions">
+            <a href="{{ path('equipment_edit', {id: item.id}) }}" class="btn btn-sm btn-success">
+                <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit_contents'|trans }}
+            </a>
+            <a href="{{ path('equipment_index') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+            </a>
+            {{ include('components/_confirm_modal.html.twig', {
+                title: 'equipment.delete.title'|trans,
+                body: 'equipment.delete.body'|trans,
+                confirm_label: 'action.delete_equipment'|trans,
+            }, with_context = false) }}
+            <form action="{{ path('equipment_delete', {id: item.id}) }}" method="post" data-confirmation="true">
+                <input type="hidden" name="token" value="{{ csrf_token('equipment_' ~ item.id) }}">
+                <button type="submit" class="btn btn-sm btn-danger">
+                    <i class="fa fa-trash" aria-hidden="true"></i> {{ 'action.delete_equipment'|trans }}
+                </button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block main %}
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card app-card mb-3">
+                    <div class="card-header"><strong>{{ 'label.equipment'|trans }}</strong></div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">{{ 'label.organization'|trans }}</dt>
+                            <dd class="col-sm-7">{{ item.organization.name }}</dd>
+                            <dt class="col-sm-5">{{ 'label.inventoryNumber'|trans }}</dt>
+                            <dd class="col-sm-7">{{ item.inventoryNumber ?: '–' }}</dd>
+                            <dt class="col-sm-5">{{ 'label.manufacturer'|trans }}</dt>
+                            <dd class="col-sm-7">{{ item.manufacturer ?: '–' }}</dd>
+                            <dt class="col-sm-5">{{ 'label.model'|trans }}</dt>
+                            <dd class="col-sm-7">{{ item.model }}</dd>
+                            <dt class="col-sm-5">{{ 'label.serialNumber'|trans }}</dt>
+                            <dd class="col-sm-7">{{ item.serialNumber ?: '–' }}</dd>
+                            <dt class="col-sm-5">{{ 'label.category'|trans }}</dt>
+                            <dd class="col-sm-7">{{ item.category ?: '–' }}</dd>
+                            <dt class="col-sm-5">{{ 'label.quantity'|trans }}</dt>
+                            <dd class="col-sm-7">{{ item.quantity }}</dd>
+                            <dt class="col-sm-5">{{ 'label.rentedAs'|trans }}</dt>
+                            <dd class="col-sm-7">
+                                {% if item.rentalProduct %}
+                                    <a href="{{ path('rentalProduct_edit', {id: item.rentalProduct.id}) }}">{{ item.rentalProduct.name }}</a>
+                                {% else %}
+                                    {{ 'label.notRented'|trans }}
+                                {% endif %}
+                            </dd>
+                            {% if item.note %}
+                                <dt class="col-sm-5">{{ 'label.note'|trans }}</dt>
+                                <dd class="col-sm-7">{{ item.note }}</dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card app-card mb-3">
+                    <div class="card-header"><strong>{{ 'label.value'|trans }}</strong></div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">{{ 'label.purchaseDate'|trans }}</dt>
+                            <dd class="col-sm-7">{{ item.purchaseDateString ?: '–' }}{% if item.age(today) is not null %} ({{ 'equipment.age'|trans({'%count%': item.age(today)}) }}){% endif %}</dd>
+                            <dt class="col-sm-5">{{ 'label.purchasePrice'|trans }}</dt>
+                            <dd class="col-sm-7">{% if item.purchasePrice is not null %}{{ item.purchasePrice | money }}{% else %}–{% endif %}</dd>
+                            <dt class="col-sm-5">{{ 'label.depreciation'|trans }}</dt>
+                            <dd class="col-sm-7">
+                                {% if item.depreciationRate %}
+                                    {{ 'equipment.depreciation.yearly'|trans({'%rate%': item.depreciationRate|number(item.depreciationRate == item.depreciationRate|round ? 0 : 2)}) }}
+                                {% else %}
+                                    {{ 'equipment.depreciation.atPurchase'|trans }}
+                                {% endif %}
+                            </dd>
+                            <dt class="col-sm-5">{{ 'label.bookValue'|trans }}</dt>
+                            <dd class="col-sm-7"><strong>{{ item.bookValue(today) | money }}</strong></dd>
+                        </dl>
+                        {% set charges = item.yearlyCharges %}
+                        {% if item.depreciationRate and item.purchaseDate and charges|length > 0 %}
+                            <table class="table table-sm mt-3 mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">{{ 'equipment.depreciation.year'|trans }}</th>
+                                        <th scope="col" class="text-end">{{ 'equipment.depreciation.charge'|trans }}</th>
+                                        <th scope="col" class="text-end">{{ 'equipment.depreciation.left'|trans }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% set left = item.purchasePrice %}
+                                    {% for charge in charges %}
+                                        {% set left = left - charge %}
+                                        <tr>
+                                            <td>{{ item.purchaseDate|date_modify('+' ~ loop.index0 ~ ' years')|sl_date }}</td>
+                                            <td class="money">{{ charge | money }}</td>
+                                            <td class="money">{{ (left < 0.005 ? 0 : left) | money }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <p class="form-text mb-0">{{ 'equipment.depreciation.notPosted'|trans }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card app-card mb-3">
+                    <div class="card-header"><strong>{{ 'equipment.write_off.title'|trans }}</strong></div>
+                    <div class="card-body">
+                        {% if item.writtenOff %}
+                            <p>
+                                {{ 'equipment.status.writtenOffOn'|trans({'%date%': item.writtenOffOnString}) }}{% if item.writeOffReason %}: {{ item.writeOffReason }}{% endif %}
+                            </p>
+                            <form action="{{ path('equipment_restore', {id: item.id}) }}" method="post">
+                                <input type="hidden" name="token" value="{{ csrf_token('equipment_' ~ item.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fa fa-undo" aria-hidden="true"></i> {{ 'action.restore_equipment'|trans }}
+                                </button>
+                            </form>
+                        {% else %}
+                            <form class="row g-2 align-items-end" action="{{ path('equipment_write_off', {id: item.id}) }}" method="post">
+                                <input type="hidden" name="token" value="{{ csrf_token('equipment_' ~ item.id) }}">
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="writeOffDate">{{ 'label.date'|trans }}</label>
+                                    {{ include('components/_sl_date.html.twig', {
+                                        native: { id: 'writeOffDate', name: 'date', value: today|date('Y-m-d'), required: 'required' },
+                                        display_label: 'label.date'|trans,
+                                    }) }}
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="writeOffReason">{{ 'label.writeOffReason'|trans }}</label>
+                                    <input id="writeOffReason" class="form-control" type="text" name="reason" maxlength="255">
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="fa fa-ban" aria-hidden="true"></i> {{ 'action.write_off'|trans }}
+                                    </button>
+                                </div>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

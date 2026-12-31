@@ -1,0 +1,15 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'equipment_new' %}
+
+{% block toolbar %}
+    {{ include('components/_page_header.html.twig', { title: 'title.equipment_new'|trans }) }}
+{% endblock %}
+
+{% block main %}
+    {{ include('dashboard/equipment/_form.html.twig', {
+        form: form,
+        categories: categories,
+        button_label: 'action.create'|trans,
+    }, with_context = false) }}
+{% endblock %}

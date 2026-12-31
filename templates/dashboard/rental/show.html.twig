@@ -1,0 +1,205 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'rental_show' %}
+
+{% set token = csrf_token('rental_' ~ rental.id) %}
+
+{% block toolbar %}
+    <div class="page-toolbar">
+        <h1 class="page-title">
+            {{ rental.title ?: ('label.rental'|trans) }}
+            {{ include('dashboard/rental/_state.html.twig', { rental: rental }, with_context = false) }}
+        </h1>
+        <div class="page-toolbar-actions">
+            {% if rental.editable %}
+                <a href="{{ path('rental_edit', {id: rental.id}) }}" class="btn btn-sm btn-primary">
+                    <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
+                </a>
+            {% endif %}
+            {% if rental.state == 10 %}
+                <form action="{{ path('rental_confirm', {id: rental.id}) }}" method="post">
+                    <input type="hidden" name="token" value="{{ token }}">
+                    <button type="submit" class="btn btn-sm btn-success">
+                        <i class="fa fa-check" aria-hidden="true"></i> {{ 'action.confirm_rental'|trans }}
+                    </button>
+                </form>
+            {% endif %}
+            {% if rental.canBeInvoiced %}
+                <form action="{{ path('rental_invoice', {id: rental.id}) }}" method="post">
+                    <input type="hidden" name="token" value="{{ token }}">
+                    <button type="submit" class="btn btn-sm btn-success">
+                        <i class="fa fa-file-invoice" aria-hidden="true"></i> {{ 'action.create_rental_invoice'|trans }}
+                    </button>
+                </form>
+            {% endif %}
+            {% if rental.state == 30 %}
+                <form action="{{ path('rental_reopen', {id: rental.id}) }}" method="post">
+                    <input type="hidden" name="token" value="{{ token }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa fa-undo" aria-hidden="true"></i> {{ 'action.reopen_rental'|trans }}
+                    </button>
+                </form>
+            {% endif %}
+            {% if rental.state in [10, 20] and not rental.hasLiveInvoice %}
+                {{ include('components/_confirm_modal.html.twig', {
+                    title: 'rental.cancel.title'|trans,
+                    body: 'rental.cancel.body'|trans,
+                    confirm_label: 'action.cancel_rental'|trans,
+                }, with_context = false) }}
+                <form action="{{ path('rental_cancel', {id: rental.id}) }}" method="post" data-confirmation="true">
+                    <input type="hidden" name="token" value="{{ token }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="fa fa-times" aria-hidden="true"></i> {{ 'action.cancel_rental'|trans }}
+                    </button>
+                </form>
+            {% endif %}
+            <a href="{{ path('rental_index') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block main %}
+    <div class="container-fluid">
+        {% if shortages|length %}
+            <div class="alert alert-warning" role="alert" data-rental-shortages>
+                <strong>{{ 'rental.shortage.title'|trans }}</strong>
+                <ul class="mb-0">
+                    {% for shortage in shortages %}
+                        <li>{{ 'rental.shortage.line'|trans({'%name%': shortage.name, '%needed%': shortage.needed|number(0), '%free%': shortage.free|number(0)}) }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card app-card mb-3">
+                    <div class="card-header"><strong>{{ 'label.rental'|trans }}</strong></div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">{{ 'label.client'|trans }}</dt>
+                            <dd class="col-sm-8"><a href="{{ path('partner_show', {id: rental.client.id}) }}">{{ rental.client.name }}</a></dd>
+                            <dt class="col-sm-4">{{ 'label.organization'|trans }}</dt>
+                            <dd class="col-sm-8">{{ rental.organization.name }}</dd>
+                            <dt class="col-sm-4">{{ 'label.rentalPeriod'|trans }}</dt>
+                            <dd class="col-sm-8">{{ rental.dateFromString }} – {{ rental.dateToString }} ({{ 'rental.days'|trans({'%count%': rental.days}) }})</dd>
+                            {% if rental.returnedOn %}
+                                <dt class="col-sm-4">{{ 'label.returnedOn'|trans }}</dt>
+                                <dd class="col-sm-8">{{ rental.returnedOnString }}</dd>
+                            {% endif %}
+                            {% if rental.invoice %}
+                                <dt class="col-sm-4">{{ 'label.invoice'|trans }}</dt>
+                                <dd class="col-sm-8">
+                                    <a href="{{ path('invoice_show', {id: rental.invoice.id}) }}">{% if rental.invoice.state == 10 %}{{ 'label.draft'|trans }}{% else %}{{ rental.invoice.number }}{% endif %}</a>
+                                    {% if rental.invoice.state == 40 %}<span class="badge rounded-pill status-badge text-bg-danger">{{ 'label.cancelled'|trans }}</span>{% endif %}
+                                </dd>
+                            {% endif %}
+                            {% if rental.note %}
+                                <dt class="col-sm-4">{{ 'label.note'|trans }}</dt>
+                                <dd class="col-sm-8">{{ rental.note|nl2br }}</dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                {% if rental.state == 20 %}
+                    <div class="card app-card mb-3">
+                        <div class="card-header"><strong>{{ 'rental.return.title'|trans }}</strong></div>
+                        <div class="card-body">
+                            <form class="row g-2 align-items-end" action="{{ path('rental_return', {id: rental.id}) }}" method="post">
+                                <input type="hidden" name="token" value="{{ token }}">
+                                <div class="col-sm-7">
+                                    <label class="form-label" for="returnDate">{{ 'label.returnedOn'|trans }}</label>
+                                    {{ include('components/_sl_date.html.twig', {
+                                        native: { id: 'returnDate', name: 'date', value: (today < rental.dateFrom ? rental.dateFrom : today)|date('Y-m-d'), min: rental.dateFrom|date('Y-m-d'), required: 'required' },
+                                        display_label: 'label.returnedOn'|trans,
+                                    }) }}
+                                </div>
+                                <div class="col-sm-5">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fa fa-undo" aria-hidden="true"></i> {{ 'action.mark_returned'|trans }}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% set cross = rental.crossRent %}
+                {% if cross|length %}
+                    <div class="card app-card mb-3">
+                        <div class="card-header"><strong>{{ 'rental.crossRent.title'|trans }}</strong></div>
+                        <div class="card-body" data-rental-cross-rent>
+                            {% for group in cross %}
+                                <p class="mb-1">
+                                    <strong>{{ group.supplier.name }}</strong>
+                                    {% if group.priced %}
+                                        <span class="float-end">{{ group.cost | money }}</span>
+                                    {% else %}
+                                        <span class="float-end text-secondary">{{ 'rental.crossRent.unpriced'|trans }}</span>
+                                    {% endif %}
+                                </p>
+                                <ul class="{{ loop.last ? 'mb-0' : 'mb-3' }}">
+                                    {% for line in group.lines %}
+                                        <li>{{ line.quantity|number(line.quantity == line.quantity|round ? 0 : 2) }} {{ line.unit }} · {{ line.name }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card app-card mb-3">
+            <div class="card-header"><strong>{{ 'rental.lines'|trans }}</strong></div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">{{ 'label.name'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'label.quantity'|trans }}</th>
+                                <th scope="col" class="text-end d-none d-md-table-cell">{{ 'label.priceFirstDay'|trans }}</th>
+                                <th scope="col" class="text-end d-none d-md-table-cell">{{ 'label.priceExtraDay'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'rental.unit_price'|trans({'%days%': 'rental.days'|trans({'%count%': rental.days})}) }}</th>
+                                <th scope="col" class="text-end d-none d-md-table-cell">{{ 'label.discount'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'label.value'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for line in rental.lines %}
+                                {% set short = line.product and shortages[line.product.id.toString] is defined %}
+                                <tr class="{{ short ? 'table-warning' }}">
+                                    <td>{{ line.position }}</td>
+                                    <td>
+                                        {{ line.name }}
+                                        {% if line.supplier %}<span class="badge rounded-pill status-badge text-bg-info">{{ line.supplier.shortName ?: line.supplier.name }}</span>{% endif %}
+                                    </td>
+                                    <td class="text-end text-nowrap">{{ line.quantity|number(line.quantity == line.quantity|round ? 0 : 2) }} {{ line.unit }}</td>
+                                    <td class="money d-none d-md-table-cell">{{ line.priceFirstDay | money }}</td>
+                                    <td class="money d-none d-md-table-cell">{% if line.perDay %}{{ line.priceExtraDay | money }}{% else %}–{% endif %}</td>
+                                    <td class="money">{{ line.unitPrice | money }}</td>
+                                    <td class="text-end d-none d-md-table-cell">{% if line.discount > 0 %}{{ line.discount|number(line.discount == line.discount|round ? 0 : 2) }} %{% endif %}</td>
+                                    <td class="money">{{ line.total | money }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {# The sums stand under the table, not in it: some of its columns are hidden on narrow screens. #}
+                <div class="d-flex flex-column align-items-end gap-1 mt-3">
+                    {% if rental.discount > 0 %}
+                        <div><span class="text-secondary me-3">{{ 'label.subtotal'|trans }}</span><span class="money">{{ rental.subtotal | money }}</span></div>
+                        <div><span class="text-secondary me-3">{{ 'label.discount'|trans }} {{ rental.discount|number(rental.discount == rental.discount|round ? 0 : 2) }} %</span><span class="money">−{{ (rental.subtotal - rental.total) | money }}</span></div>
+                    {% endif %}
+                    <div class="fs-5"><strong class="me-3">{{ 'label.total'|trans }}</strong><strong class="money" data-rental-total>{{ rental.total | money }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

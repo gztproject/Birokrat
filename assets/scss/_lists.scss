@@ -225,3 +225,49 @@ tr.is-dragging > * {
         flex-wrap: wrap;
     }
 }
+
+// Lines of a rental: wide enough for the item and its name, narrow for the numbers.
+#rental-lines-table input.form-control,
+#rental-lines-table select.form-select {
+    min-width: 0;
+    width: 100%;
+}
+
+// The quantity sits in a wrapper with its "free" hint; as a card cell it takes the same room as a bare input.
+#rental-lines-table td.quantityInput > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#rental-lines-table .rental-line-free {
+    font-size: 0.75rem;
+    margin-top: 0.15rem;
+}
+
+@media (min-width: 768px) {
+    #rental-lines-table {
+        td.productInput { width: 22%; }
+        td.nameInput { width: 22%; }
+        td.quantityInput { width: 9%; }
+        td.unitInput { width: 7%; }
+        td.firstInput,
+        td.extraInput { width: 10%; }
+        td.discountInput { width: 7%; }
+        td.valueInput { width: 10%; }
+        td.removeBtn { width: 3%; }
+    }
+}
+
+// Equipment register: the name column takes the room that is left; serial and
+// inventory numbers sit under the name.
+#equipmentTable {
+    .col-equipment {
+        min-width: 12rem;
+    }
+
+    .equipment-ids {
+        color: var(--bs-secondary-color);
+        font-size: 0.8125rem;
+        overflow-wrap: anywhere;
+    }
+}
