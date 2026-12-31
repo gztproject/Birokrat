@@ -1,0 +1,24 @@
+{% for rental in rentals %}
+    <div class="list-card">
+        <div>
+            <div class="list-card-title">
+                <a class="doc-number" href="{{ path('rental_show', {'id': rental.id}) }}">{{ rental.title ?: ('label.rental'|trans) }}</a>
+                {{ include('dashboard/rental/_state.html.twig', { rental: rental }, with_context = false) }}
+            </div>
+            <div class="list-card-sub">{% if rental.number %}{{ rental.number }} · {% endif %}{{ rental.client.shortName ?: rental.client.name }}</div>
+            <div class="list-card-meta">{{ rental.dateFromString }}{% if rental.days > 1 %} – {{ rental.dateToString }}{% endif %} · {{ 'rental.days'|trans({'%count%': rental.days}) }}</div>
+        </div>
+        <div class="list-card-amount">{{ rental.total | money }}</div>
+        <div class="list-card-actions">
+            {% if rental.editable %}
+                <a href="{{ path('rental_edit', {'id': rental.id}) }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    {% if empty|default(true) %}
+        <div class="empty-state">{{ 'rental.none_found'|trans }}</div>
+    {% endif %}
+{% endfor %}

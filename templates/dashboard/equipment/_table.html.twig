@@ -1,0 +1,24 @@
+{{ include('components/_infinite_list_start.html.twig') }}
+<div class="list-table-wrap">
+    <table id="equipmentTable" class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col" class="col-equipment">{{ 'label.equipment'|trans }}</th>
+                <th scope="col" class="d-none d-xl-table-cell">{{ 'label.category'|trans }}</th>
+                <th scope="col" class="col-date"><i class="fa fa-calendar" aria-hidden="true"></i> {{ 'label.purchaseDate'|trans }}</th>
+                <th scope="col" class="text-end">{{ 'label.quantityShort'|trans }}</th>
+                <th scope="col" class="col-sum text-end">{{ 'label.purchasePrice'|trans }}</th>
+                <th scope="col" class="col-sum text-end d-none d-md-table-cell">{{ 'label.bookValue'|trans }}</th>
+                <th scope="col" class="col-actions text-end">{{ 'label.actions'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody{% if infinite|default(false) %} data-infinite-scroll-target="tableBody"{% endif %}>
+            {{ include('dashboard/equipment/_rows.html.twig') }}
+        </tbody>
+    </table>
+</div>
+
+<div class="list-cards"{% if infinite|default(false) %} data-infinite-scroll-target="cards"{% endif %}>
+    {{ include('dashboard/equipment/_cards.html.twig') }}
+</div>
+{{ include('components/_infinite_list_end.html.twig') }}

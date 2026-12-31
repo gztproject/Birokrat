@@ -1,0 +1,43 @@
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+
+    {# The categories already in use, offered in the category field. #}
+    <datalist id="equipment-categories">
+        {% for category in categories %}
+            <option value="{{ category }}"></option>
+        {% endfor %}
+    </datalist>
+
+    <div class="row">
+        {{ form_row(form.organization, {row_attr: {class: 'col-md-6 mb-3'}}) }}
+        {{ form_row(form.inventoryNumber, {row_attr: {class: 'col-md-3 mb-3'}}) }}
+        {{ form_row(form.category, {row_attr: {class: 'col-md-3 mb-3'}}) }}
+    </div>
+
+    <div class="row">
+        {{ form_row(form.manufacturer, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+        {{ form_row(form.model, {row_attr: {class: 'col-md-5 mb-3'}}) }}
+        {{ form_row(form.serialNumber, {row_attr: {class: 'col-md-3 mb-3'}}) }}
+    </div>
+
+    <div class="row">
+        {{ form_row(form.purchaseDate, {row_attr: {class: 'col-md-3 mb-3'}}) }}
+        {{ form_row(form.quantity, {row_attr: {class: 'col-6 col-md-2 mb-3'}}) }}
+        {{ form_row(form.purchasePrice, {row_attr: {class: 'col-6 col-md-3 mb-3'}}) }}
+        {{ form_row(form.depreciationRate, {row_attr: {class: 'col-md-4 mb-3'}}) }}
+    </div>
+
+    <div class="row">
+        {{ form_row(form.rentalProduct, {row_attr: {class: 'col-md-5 mb-3'}}) }}
+        {{ form_row(form.note, {row_attr: {class: 'col-md-7 mb-3'}}) }}
+    </div>
+
+    <div class="form-actions-sticky d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('action.save'|trans) }}
+        </button>
+        <a href="{{ back_url|default(path('equipment_index')) }}" class="btn btn-outline-secondary">
+            <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+        </a>
+    </div>
+{{ form_end(form) }}

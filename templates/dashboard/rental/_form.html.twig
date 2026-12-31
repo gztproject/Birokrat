@@ -1,0 +1,156 @@
+{% macro line_row(line) %}
+    <tr class="rental-line" data-collection-row>
+        <td class="productInput" data-label="{{ 'label.priceListItem'|trans }}">
+            {{ form_widget(line.product, {attr: {class: 'form-select', 'aria-label': 'label.priceListItem'|trans, 'data-action': 'change->rental-form#onProductChange'}}) }}
+            {{ form_errors(line.product) }}
+        </td>
+        <td class="nameInput" data-label="{{ 'label.name'|trans }}">
+            {{ form_widget(line.name, {attr: {class: 'form-control', 'aria-label': 'label.name'|trans}}) }}
+            {{ form_errors(line.name) }}
+        </td>
+        <td class="quantityInput" data-label="{{ 'label.quantity'|trans }}">
+            <div>
+                {{ form_widget(line.quantity, {attr: {class: 'form-control', 'aria-label': 'label.quantity'|trans}}) }}
+                {# Free units on the chosen days; the script fills it for items with a limited quantity. #}
+                <div class="rental-line-free text-secondary" hidden></div>
+            </div>
+            {{ form_errors(line.quantity) }}
+        </td>
+        <td class="unitInput" data-label="{{ 'label.unit'|trans }}">
+            {{ form_widget(line.unit, {attr: {class: 'form-control', 'aria-label': 'label.unit'|trans}}) }}
+            {{ form_errors(line.unit) }}
+        </td>
+        <td class="firstInput" data-label="{{ 'label.priceFirstDay'|trans }}">
+            {{ form_widget(line.priceFirstDay, {attr: {class: 'form-control', 'aria-label': 'label.priceFirstDay'|trans}}) }}
+            {{ form_errors(line.priceFirstDay) }}
+        </td>
+        <td class="extraInput" data-label="{{ 'label.priceExtraDay'|trans }}">
+            {{ form_widget(line.priceExtraDay, {attr: {class: 'form-control', 'aria-label': 'label.priceExtraDay'|trans}}) }}
+            {{ form_errors(line.priceExtraDay) }}
+        </td>
+        <td class="discountInput" data-label="{{ 'label.discount'|trans }}">
+            {{ form_widget(line.discount, {attr: {class: 'form-control', 'aria-label': 'label.discount'|trans}}) }}
+            {{ form_errors(line.discount) }}
+        </td>
+        <td class="valueInput" data-label="{{ 'label.value'|trans }}">
+            <input class="form-control lineTotal" type="text" placeholder="0,00" readonly tabindex="-1" aria-label="{{ 'label.value'|trans }}">
+        </td>
+        <td class="removeBtn" data-label="">
+            <button type="button" class="btn btn-sm btn-danger" data-action="rental-form#remove" aria-label="{{ 'action.remove_row'|trans }}" title="{{ 'action.remove_row'|trans }}">
+                <i class="fa fa-minus" aria-hidden="true"></i>
+            </button>
+        </td>
+    </tr>
+{% endmacro %}
+{% import _self as rows %}
+
+{{ form_start(form, {attr: {
+    'data-controller': 'rental-form',
+    'data-action': 'input->rental-form#recalculate change->rental-form#recalculate',
+    'data-rental-form-availability-url-value': path('rental_availability'),
+    'data-rental-form-except-value': rental_id|default(''),
+    'data-rental-form-free-label-value': 'rental.free'|trans,
+}}) }}
+    {{ form_errors(form) }}
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            {{ form_label(form.organization, null, {label_attr: {class: 'form-label'}}) }}
+            {{ form_widget(form.organization, {attr: {class: 'form-select', 'data-rental-form-target': 'organization', 'data-action': 'change->rental-form#onOrganizationChange'}}) }}
+            {{ form_errors(form.organization) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_label(form.client, null, {label_attr: {class: 'form-label'}}) }}
+            {{ form_widget(form.client, {attr: {class: 'form-select'}}) }}
+            {{ form_errors(form.client) }}
+        </div>
+
+        <div class="col-md-6">
+            {{ form_label(form.title, null, {label_attr: {class: 'form-label'}}) }}
+            {{ form_widget(form.title, {attr: {class: 'form-control'}}) }}
+            {{ form_errors(form.title) }}
+        </div>
+        <div class="col-6 col-md-2">
+            {{ form_label(form.dateFrom, null, {label_attr: {class: 'form-label'}}) }}
+            {{ form_widget(form.dateFrom, {attr: {class: 'form-control', 'data-rental-form-target': 'from', 'data-action': 'change->rental-form#onDatesChange'}}) }}
+            {{ form_errors(form.dateFrom) }}
+        </div>
+        <div class="col-6 col-md-2">
+            {{ form_label(form.dateTo, null, {label_attr: {class: 'form-label'}}) }}
+            {{ form_widget(form.dateTo, {attr: {class: 'form-control', 'data-rental-form-target': 'to', 'data-action': 'change->rental-form#onDatesChange'}}) }}
+            {{ form_errors(form.dateTo) }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="rentalDays">{{ 'label.rentalDays'|trans }}</label>
+            <input id="rentalDays" class="form-control" type="text" readonly tabindex="-1" data-rental-form-target="days">
+        </div>
+    </div>
+
+    <div class="table-responsive mt-4">
+        <table id="rental-lines-table" class="table table-sm align-middle collection-as-cards">
+            <thead>
+                <tr>
+                    <th>{{ 'label.priceListItem'|trans }}</th>
+                    <th>{{ 'label.name'|trans }}</th>
+                    <th>{{ 'label.quantity'|trans }}</th>
+                    <th>{{ 'label.unit'|trans }}</th>
+                    <th>{{ 'label.priceFirstDay'|trans }}</th>
+                    <th>{{ 'label.priceExtraDay'|trans }}</th>
+                    <th>{{ 'label.discount'|trans }} %</th>
+                    <th>{{ 'label.value'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody data-rental-form-target="lines" data-prototype="{{ rows.line_row(form.lineCommands.vars.prototype)|e('html_attr') }}">
+                {% for line in form.lineCommands %}
+                    {{ rows.line_row(line) }}
+                {% endfor %}
+            </tbody>
+        </table>
+        {{ form_errors(form.lineCommands) }}
+        {# The lines above are rendered one by one; without this form_end() would print the collection again. #}
+        {% do form.lineCommands.setRendered %}
+        <button type="button" class="btn btn-sm btn-success mb-3" data-action="rental-form#add">
+            <i class="fa fa-plus" aria-hidden="true"></i> {{ 'action.add_rental_line'|trans }}
+        </button>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            {{ form_label(form.note, null, {label_attr: {class: 'form-label'}}) }}
+            {{ form_widget(form.note, {attr: {class: 'form-control'}}) }}
+            {{ form_errors(form.note) }}
+        </div>
+        <div class="col-sm-4 col-md-2">
+            <label class="form-label" for="rentalSubtotal">{{ 'label.subtotal'|trans }}</label>
+            <div class="input-group">
+                <input id="rentalSubtotal" class="form-control" type="text" placeholder="0,00" readonly tabindex="-1" data-rental-form-target="subtotal">
+                <span class="input-group-text">€</span>
+            </div>
+        </div>
+        <div class="col-sm-4 col-md-2">
+            {{ form_label(form.discount, null, {label_attr: {class: 'form-label'}}) }}
+            <div class="input-group">
+                {{ form_widget(form.discount, {attr: {class: 'form-control', 'data-rental-form-target': 'discount'}}) }}
+                <span class="input-group-text">%</span>
+            </div>
+            {{ form_errors(form.discount) }}
+        </div>
+        <div class="col-sm-4 col-md-2">
+            <label class="form-label" for="rentalTotal">{{ 'label.total'|trans }}</label>
+            <div class="input-group">
+                <input id="rentalTotal" class="form-control" type="text" placeholder="0,00" readonly tabindex="-1" data-rental-form-target="total">
+                <span class="input-group-text">€</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions-sticky d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('action.save'|trans) }}
+        </button>
+        <a href="{{ back_url|default(path('rental_index')) }}" class="btn btn-outline-secondary">
+            <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+        </a>
+    </div>
+{{ form_end(form) }}

@@ -3,10 +3,12 @@ namespace App\Form\Settings;
 
 use App\Entity\Konto\Konto;
 use App\Entity\Settings\CreateOrganizationSettingsCommand;
+use App\Entity\Settings\Modules;
 use App\Repository\KontoRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -64,6 +66,14 @@ class OrganizationSettingsType extends AbstractType
             ])
             ->add('insuredFromActivity', CheckboxType::class, [
                 'label' => 'tax.setting.insuredFromActivity',
+                'required' => false,
+            ])
+            // One box for each module; the ticked ones are switched on.
+            ->add('enabledModules', ChoiceType::class, [
+                'label' => 'module.heading',
+                'choices' => array_combine(array_map(fn (string $module) => 'module.'.$module, Modules::all()), Modules::all()),
+                'expanded' => true,
+                'multiple' => true,
                 'required' => false,
             ]);
 

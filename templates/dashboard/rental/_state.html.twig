@@ -1,0 +1,17 @@
+{# The state of a rental as a badge. A confirmed rental past its last day is overdue: the equipment is not back yet. #}
+{% if rental.state == 10 %}
+    <span class="badge rounded-pill status-badge text-bg-secondary">{{ 'rental.state.quote'|trans }}</span>
+{% elseif rental.state == 20 %}
+    {% if rental.overdue %}
+        <span class="badge rounded-pill status-badge text-bg-warning">{{ 'rental.state.overdue'|trans }}</span>
+    {% else %}
+        <span class="badge rounded-pill status-badge text-bg-info">{{ 'rental.state.confirmed'|trans }}</span>
+    {% endif %}
+{% elseif rental.state == 30 %}
+    <span class="badge rounded-pill status-badge text-bg-success">{{ 'rental.state.returned'|trans }}</span>
+{% else %}
+    <span class="badge rounded-pill status-badge text-bg-danger">{{ 'rental.state.cancelled'|trans }}</span>
+{% endif %}
+{% if rental.hasLiveInvoice %}
+    <span class="badge rounded-pill status-badge text-bg-primary">{{ 'rental.state.invoiced'|trans }}</span>
+{% endif %}

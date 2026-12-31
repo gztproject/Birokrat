@@ -1,0 +1,14 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'rental_new' %}
+
+{% block toolbar %}
+    {{ include('components/_page_header.html.twig', { title: 'title.rental_new'|trans }) }}
+{% endblock %}
+
+{% block main %}
+    {{ include('dashboard/rental/_form.html.twig', {
+        form: form,
+        button_label: 'action.create'|trans,
+    }, with_context = false) }}
+{% endblock %}

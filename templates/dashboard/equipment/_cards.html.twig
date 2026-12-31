@@ -1,0 +1,24 @@
+{% for item in items %}
+    <div class="list-card">
+        <div>
+            <div class="list-card-title">
+                <a class="doc-number" href="{{ path('equipment_show', {'id': item.id}) }}">{{ item.name }}</a>
+                {% if item.writtenOff %}
+                    <span class="badge rounded-pill status-badge text-bg-secondary">{{ 'equipment.status.writtenOffOn'|trans({'%date%': item.writtenOffOnString}) }}</span>
+                {% endif %}
+            </div>
+            <div class="list-card-sub">{{ [item.category, item.serialNumber]|filter(v => v is not empty)|join(' · ') }}</div>
+            <div class="list-card-meta">{{ item.purchaseDateString }}{% if item.quantity > 1 %} · {{ item.quantity }} {{ 'label.pieces'|trans }}{% endif %}</div>
+        </div>
+        <div class="list-card-amount">{% if item.purchasePrice is not null %}{{ item.purchasePrice | money }}{% endif %}</div>
+        <div class="list-card-actions">
+            <a href="{{ path('equipment_edit', {'id': item.id}) }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa fa-edit" aria-hidden="true"></i> {{ 'action.edit'|trans }}
+            </a>
+        </div>
+    </div>
+{% else %}
+    {% if empty|default(true) %}
+        <div class="empty-state">{{ 'equipment.none_found'|trans }}</div>
+    {% endif %}
+{% endfor %}

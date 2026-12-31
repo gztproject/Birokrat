@@ -1,0 +1,44 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'equipment_import' %}
+
+{% block toolbar %}
+    {{ include('components/_page_header.html.twig', { title: 'title.equipment_import'|trans }) }}
+{% endblock %}
+
+{% block main %}
+    {% if result %}
+        <div class="alert alert-success" role="status">
+            {{ 'equipment.import.done'|trans({'%imported%': result.imported, '%skipped%': result.skipped}) }}
+            <a href="{{ path('equipment_index') }}" class="alert-link">{{ 'equipment.import.open_register'|trans }}</a>
+        </div>
+        {% if result.warnings|length %}
+            <div class="alert alert-warning" role="alert">
+                <ul class="mb-0">
+                    {% for warning in result.warnings %}
+                        <li>{{ 'import.row'|trans({'%row%': warning.row}) }}: {{ warning.message|trans }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <p>{{ 'equipment.import.intro'|trans }}</p>
+    <p class="form-text">{{ 'equipment.import.columns'|trans }}</p>
+
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <div class="row">
+            {{ form_row(form.organization, {row_attr: {class: 'col-md-5 mb-3'}}) }}
+            {{ form_row(form.file, {row_attr: {class: 'col-md-7 mb-3'}}) }}
+        </div>
+        <div class="form-actions-sticky d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-file-import" aria-hidden="true"></i> {{ 'action.import'|trans }}
+            </button>
+            <a href="{{ path('equipment_index') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+            </a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

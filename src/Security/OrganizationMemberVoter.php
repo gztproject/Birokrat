@@ -2,11 +2,14 @@
 
 namespace App\Security;
 
+use App\Entity\Equipment\EquipmentItem;
 use App\Entity\IncomingInvoice\IncomingInvoice;
 use App\Entity\Invoice\Invoice;
 use App\Entity\LunchExpense\LunchExpense;
 use App\Entity\LunchExpense\LunchExpenseBundle;
 use App\Entity\Organization\Organization;
+use App\Entity\Rental\Rental;
+use App\Entity\Rental\RentalProduct;
 use App\Entity\Transaction\Transaction;
 use App\Entity\TravelExpense\TravelExpense;
 use App\Entity\TravelExpense\TravelExpenseBundle;
@@ -39,6 +42,9 @@ class OrganizationMemberVoter extends Voter
                 || $subject instanceof TravelExpenseBundle
                 || $subject instanceof LunchExpense
                 || $subject instanceof LunchExpenseBundle
+                || $subject instanceof EquipmentItem
+                || $subject instanceof RentalProduct
+                || $subject instanceof Rental
             );
     }
 
@@ -60,7 +66,10 @@ class OrganizationMemberVoter extends Voter
             $subject instanceof TravelExpense,
             $subject instanceof TravelExpenseBundle,
             $subject instanceof LunchExpense,
-            $subject instanceof LunchExpenseBundle => $subject->getOrganization(),
+            $subject instanceof LunchExpenseBundle,
+            $subject instanceof EquipmentItem,
+            $subject instanceof RentalProduct,
+            $subject instanceof Rental => $subject->getOrganization(),
             default => $subject,
         };
 

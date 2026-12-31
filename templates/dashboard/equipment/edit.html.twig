@@ -1,0 +1,22 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'equipment_edit' %}
+
+{% block toolbar %}
+    <div class="page-toolbar">
+        <h1 class="page-title">{{ 'title.equipment_edit'|trans({'%name%': item.name}) }}</h1>
+        <div class="page-toolbar-actions">
+            <a href="{{ path('equipment_show', {id: item.id}) }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa fa-eye" aria-hidden="true"></i> {{ 'action.show'|trans }}
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block main %}
+    {{ include('dashboard/equipment/_form.html.twig', {
+        form: form,
+        categories: categories,
+        button_label: 'action.save'|trans,
+    }, with_context = false) }}
+{% endblock %}

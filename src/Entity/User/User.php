@@ -17,6 +17,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use App\Entity\Base\AggregateBase;
+use App\Entity\Equipment\CreateEquipmentItemCommand;
+use App\Entity\Equipment\EquipmentItem;
+use App\Entity\Rental\CreateRentalCommand;
+use App\Entity\Rental\CreateRentalProductCommand;
+use App\Entity\Rental\Rental;
+use App\Entity\Rental\RentalProduct;
 use App\Entity\LunchExpense\CreateLunchExpenseBundleCommand;
 use App\Entity\LunchExpense\CreateLunchExpenseCommand;
 use App\Entity\LunchExpense\LunchExpense;
@@ -369,6 +375,36 @@ class User extends AggregateBase implements UserInterface, PasswordAuthenticated
     public function createLunchExpenseBundle(CreateLunchExpenseBundleCommand $c): LunchExpenseBundle
     {
     	return new LunchExpenseBundle($c, $this);
+    }
+    
+    /**
+     * Enters a piece of equipment in the register.
+     * @param CreateEquipmentItemCommand $c
+     * @return EquipmentItem
+     */
+    public function createEquipmentItem(CreateEquipmentItemCommand $c): EquipmentItem
+    {
+    	return new EquipmentItem($c, $this);
+    }
+    
+    /**
+     * Adds an item to the rental price list.
+     * @param CreateRentalProductCommand $c
+     * @return RentalProduct
+     */
+    public function createRentalProduct(CreateRentalProductCommand $c): RentalProduct
+    {
+    	return new RentalProduct($c, $this);
+    }
+    
+    /**
+     * Creates a new rental, as a quote.
+     * @param CreateRentalCommand $c
+     * @return Rental
+     */
+    public function createRental(CreateRentalCommand $c): Rental
+    {
+    	return new Rental($c, $this);
     }
     
     /**

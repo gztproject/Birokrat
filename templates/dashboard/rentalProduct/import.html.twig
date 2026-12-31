@@ -1,0 +1,47 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'rentalProduct_import' %}
+
+{% block toolbar %}
+    {{ include('components/_page_header.html.twig', { title: 'title.rentalProduct_import'|trans }) }}
+{% endblock %}
+
+{% block main %}
+    {% if result %}
+        <div class="alert alert-success" role="status">
+            {{ 'rentalProduct.import.done'|trans({'%imported%': result.imported, '%skipped%': result.skipped}) }}
+            <a href="{{ path('rentalProduct_index') }}" class="alert-link">{{ 'rentalProduct.import.open_list'|trans }}</a>
+        </div>
+        {% if result.unknownOwners|length or result.warnings|length %}
+            <div class="alert alert-warning" role="alert">
+                <ul class="mb-0">
+                    {% for owner in result.unknownOwners %}
+                        <li>{{ 'rentalProduct.import.unknown_owner'|trans({'%owner%': owner}) }}</li>
+                    {% endfor %}
+                    {% for warning in result.warnings %}
+                        <li>{{ 'import.row'|trans({'%row%': warning.row}) }}{% if warning.name is defined %} ({{ warning.name }}){% endif %}: {{ warning.message|trans }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <p>{{ 'rentalProduct.import.intro'|trans }}</p>
+    <p class="form-text">{{ 'rentalProduct.import.columns'|trans }}</p>
+
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <div class="row">
+            {{ form_row(form.organization, {row_attr: {class: 'col-md-5 mb-3'}}) }}
+            {{ form_row(form.file, {row_attr: {class: 'col-md-7 mb-3'}}) }}
+        </div>
+        <div class="form-actions-sticky d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-file-import" aria-hidden="true"></i> {{ 'action.import'|trans }}
+            </button>
+            <a href="{{ path('rentalProduct_index') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
+            </a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

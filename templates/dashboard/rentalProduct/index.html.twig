@@ -1,0 +1,97 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block body_id 'rentalProduct_index' %}
+
+{% block toolbar %}
+    {% set toggle %}
+        <a href="{{ path('rentalProduct_import') }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-file-import" aria-hidden="true"></i> {{ 'action.import_spreadsheet'|trans }}</a>
+        {% if with_inactive %}
+            <a href="{{ path('rentalProduct_index') }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-eye-slash" aria-hidden="true"></i> {{ 'action.hide_inactive'|trans }}</a>
+        {% else %}
+            <a href="{{ path('rentalProduct_index', {inactive: 1}) }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-eye" aria-hidden="true"></i> {{ 'action.show_inactive'|trans }}</a>
+        {% endif %}
+    {% endset %}
+    {{ include('components/_page_header.html.twig', {
+        title: 'title.rentalPriceList'|trans,
+        count: count,
+        action_url: path('rentalProduct_new'),
+        action_label: 'action.create_rentalProduct'|trans,
+        extra_actions: toggle
+    }) }}
+{% endblock %}
+
+{% block main %}
+    {% for group in groups %}
+        {% set cross = group.supplier is not null %}
+        <div class="card app-card mb-3">
+            <div class="card-header">
+                <strong>{% if cross %}{{ 'rentalProduct.group.crossRent'|trans({'%partner%': group.supplier.name}) }}{% else %}{{ 'rentalProduct.group.own'|trans }}{% endif %}</strong>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle mb-0 price-list-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'label.equipment'|trans }}</th>
+                                <th scope="col" class="text-end d-none d-md-table-cell">{{ 'label.replacementValue'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'label.quantityShort'|trans }}</th>
+                                <th scope="col" class="text-end d-none d-lg-table-cell">%</th>
+                                <th scope="col" class="text-end">{{ 'label.priceFirstDay'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'label.priceExtraDay'|trans }}</th>
+                                {% if cross %}
+                                    <th scope="col" class="text-end d-none d-md-table-cell">{{ 'label.supplierPrice'|trans }}</th>
+                                {% else %}
+                                    <th scope="col" class="text-end d-none d-md-table-cell">{{ 'label.inRegister'|trans }}</th>
+                                {% endif %}
+                                <th scope="col" class="text-end">{{ 'label.actions'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in group.products %}
+                                <tr class="{{ product.active ? '' : 'table-secondary' }}">
+                                    <td>
+                                        <a class="doc-number" href="{{ path('rentalProduct_edit', {id: product.id}) }}">{{ product.name }}</a>
+                                        {% if not product.active %}<span class="badge rounded-pill status-badge text-bg-secondary">{{ 'rentalProduct.inactive'|trans }}</span>{% endif %}
+                                        {% if not product.perDay %}<span class="badge rounded-pill status-badge text-bg-info">{{ 'rentalProduct.flat'|trans({'%unit%': product.unit}) }}</span>{% endif %}
+                                    </td>
+                                    <td class="money d-none d-md-table-cell">{% if product.replacementValue is not null %}{{ product.replacementValue | money }}{% endif %}</td>
+                                    <td class="text-end">{{ product.quantity is null ? '–' : product.quantity }}</td>
+                                    <td class="text-end d-none d-lg-table-cell">{% if product.ratePercent is not null %}{{ product.ratePercent|number }} %{% endif %}</td>
+                                    <td class="money">{{ product.priceFirstDay | money }}</td>
+                                    <td class="money">{% if product.priceExtraDay is not null %}{{ product.priceExtraDay | money }}{% endif %}</td>
+                                    {% if cross %}
+                                        <td class="money d-none d-md-table-cell">
+                                            {% if product.supplierPriceFirstDay is not null %}
+                                                {{ product.supplierPriceFirstDay | money }}{% if product.supplierPriceExtraDay is not null %} + {{ product.supplierPriceExtraDay | money }}{% endif %}
+                                            {% else %}
+                                                –
+                                            {% endif %}
+                                        </td>
+                                    {% else %}
+                                        <td class="text-end d-none d-md-table-cell">
+                                            {% set linked = product.linkedQuantity %}
+                                            {% if product.equipmentItems|length %}
+                                                <span{% if product.quantity is not null and linked < product.quantity %} class="text-danger" title="{{ 'rentalProduct.fewer_in_register'|trans }}"{% endif %}>{{ linked }}</span>
+                                            {% else %}
+                                                –
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
+                                    <td class="text-end">
+                                        <div class="item-actions">
+                                            <a href="{{ path('rentalProduct_edit', {id: product.id}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'action.edit'|trans }}">
+                                                <i class="fa fa-edit" aria-hidden="true"></i> <span class="btn-label">{{ 'action.edit'|trans }}</span>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-state">{{ 'rentalProduct.none_found'|trans }}</div>
+    {% endfor %}
+{% endblock %}

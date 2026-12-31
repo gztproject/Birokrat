@@ -100,6 +100,13 @@ class OrganizationSettings extends Base
      */
     #[ORM\Column(type: "boolean", options: ["default" => true])]
     private $insuredFromActivity = true;
+
+    /**
+     * Which modules the organization switched on or off, by their name in
+     * Modules. One it never decided about follows the module's default.
+     */
+    #[ORM\Column(type: "json", nullable: true)]
+    private $moduleSwitches;
     
     
     
@@ -119,6 +126,8 @@ class OrganizationSettings extends Base
     	$this->organization = $organization;
     	$this->flatRateFromYear = $c->flatRateFromYear === null || $c->flatRateFromYear === '' ? null : (int) $c->flatRateFromYear;
     	$this->insuredFromActivity = (bool) $c->insuredFromActivity;
+    	$this->moduleSwitches = null;
+    	$this->switchModules($c->enabledModules);
     	$this->autoCreatePerDiem = (bool) $c->autoCreatePerDiem;
     	$this->autoCreateLunch = (bool) $c->autoCreateLunch;
     	$this->travelExpenseRate = $c->travelExpenseRate;
@@ -195,6 +204,7 @@ class OrganizationSettings extends Base
     	$this->BankFeeCredit = $c->BankFeeCredit ?? $this->BankFeeCredit;
     	$this->flatRateFromYear = $c->flatRateFromYear === null || $c->flatRateFromYear === '' ? null : (int) $c->flatRateFromYear;
     	$this->insuredFromActivity = (bool) $c->insuredFromActivity;
+    	$this->switchModules($c->enabledModules);
     	 //Obsolete
     	$this->PaidIncomingInvoiceDebit = $c->PaidIncomingInvoiceDebit;
     	$this->PaidIncomingInvoiceCredit = $c->PaidIncomingInvoiceCredit;
@@ -368,6 +378,42 @@ class OrganizationSettings extends Base
         return (bool) $this->insuredFromActivity;
     }
 
+    public function isModuleEnabled(string $module): bool
+    {
+        if (!Modules::isKnown($module)) {
+            return false;
+        }
+
+        return (bool) (($this->moduleSwitches ?? [])[$module] ?? Modules::defaults[$module]);
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getEnabledModules(): array
+    {
+        return array_values(array_filter(Modules::all(), fn (string $module) => $this->isModuleEnabled($module)));
+    }
+
+    /**
+     * Writes down for every module whether it is on. Nothing changes when the
+     * list is not given at all, as when settings are written by a part of the
+     * application that knows nothing of modules.
+     *
+     * @param string[]|null $enabled
+     */
+    private function switchModules(?array $enabled): void
+    {
+        if ($enabled === null) {
+            return;
+        }
+        $switches = [];
+        foreach (Modules::all() as $module) {
+            $switches[$module] = in_array($module, $enabled, true);
+        }
+        $this->moduleSwitches = $switches;
+    }
+
     public function mapTo(object $to): object
     {
     	if ($to instanceof UpdateOrganizationSettingsCommand || $to instanceof CreateOrganizationSettingsCommand)
@@ -382,6 +428,7 @@ class OrganizationSettings extends Base
     				$to->$name = $this->$name;
     			}
     		}
+    		$to->enabledModules = $this->getEnabledModules();
     	}
     	else
     	{
