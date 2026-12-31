@@ -13,6 +13,8 @@ use App\Repository\Rental\RentalProductRepository;
 use App\Security\OrganizationMemberVoter;
 use App\Security\OrganizationScope;
 use App\Service\Rental\RentalInvoiceFactory;
+use App\Service\Rental\RentalNumberAllocator;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -27,7 +29,7 @@ class RentalCommandController extends AbstractController
 	private const UUID = '[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}';
 
 	#[Route(path: "/dashboard/rental/new", methods: ["GET", "POST"], name: "rental_new")]
-	public function new(Request $request, ManagerRegistry $doctrine, RentalProductRepository $products, OrganizationScope $orgScope, TranslatorInterface $translator): Response
+	public function new(Request $request, ManagerRegistry $doctrine, RentalProductRepository $products, OrganizationScope $orgScope, TranslatorInterface $translator, RentalNumberAllocator $numbers): Response
 	{
 		$c = new CreateRentalCommand();
 		$c->organization = array_values($orgScope->organizations())[0] ?? null;
@@ -44,9 +46,11 @@ class RentalCommandController extends AbstractController
 			$this->denyAccessUnlessGranted(OrganizationMemberVoter::MEMBER, $c->organization);
 			$rental = $this->getUser()->createRental($c);
 
-			$em = $doctrine->getManager();
-			$em->persist($rental);
-			$em->flush();
+			// The number is taken and stored in one transaction, so that two rentals never get the same one.
+			$doctrine->getManager()->wrapInTransaction(function (EntityManagerInterface $em) use ($rental, $numbers) {
+				$rental->assignNumber($numbers->allocate($rental->getOrganization(), $rental->getCreatedOn()));
+				$em->persist($rental);
+			});
 
 			return $this->redirectToRoute('rental_show', ['id' => $rental->getId()]);
 		}

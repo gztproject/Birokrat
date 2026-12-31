@@ -94,6 +94,27 @@
 
     <div class="accordion-item app-card mb-2">
         <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsModules" aria-expanded="false">
+                {{ 'module.heading'|trans }}
+            </button>
+        </h2>
+        <div id="settingsModules" class="accordion-collapse collapse" data-bs-parent="#orgSettingsAccordion">
+        <div class="accordion-body">
+            <p class="text-secondary">{{ 'module.help'|trans }}</p>
+            {% for module in form.enabledModules %}
+                <div class="form-check form-switch mb-2">
+                    {{ form_widget(module, {'attr': {'class': 'form-check-input', 'role': 'switch'}}) }}
+                    {{ form_label(module, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                    <div class="form-text">{{ ('module.' ~ module.vars.value ~ '_help')|trans }}</div>
+                </div>
+            {% endfor %}
+            {{ form_errors(form.enabledModules) }}
+        </div>
+        </div>
+    </div>
+
+    <div class="accordion-item app-card mb-2">
+        <h2 class="accordion-header">
             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsKontos" aria-expanded="false">
                 {{ 'label.kontoMappings'|trans }}
             </button>

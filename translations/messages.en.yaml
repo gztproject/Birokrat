@@ -690,6 +690,17 @@ rentalProduct:
     warning:
       no_price: "no first-day price; the row was not imported"
 
+module:
+  heading: "Modules"
+  help: "A module that is switched off is hidden from the menu and the home page. What was entered stays and is there again when you switch the module back on."
+  incomingInvoices: "Received invoices"
+  incomingInvoices_help: "Received invoices and their payments."
+  travelExpenses: "Travel expenses"
+  travelExpenses_help: "Travel orders with mileage and per diems."
+  lunchExpenses: "Lunch"
+  lunchExpenses_help: "Lunch expense refunds."
+  equipment: "Equipment and rentals"
+  equipment_help: "The equipment register, the rental price list, and rentals with their quote, handover sheet and invoice."
 rental:
   state:
     quote: "Quote"
@@ -724,3 +735,25 @@ rental:
   shortage:
     title: "Not enough equipment on these days:"
     line: "%name%: %needed% needed, %free% free"
+  document:
+    quote: "Quote"
+    handover: "Handover sheet"
+    return: "Return sheet"
+    file:
+      quote: "quote"
+      handover: "handover-sheet"
+      return: "return-sheet"
+    item: "Item"
+    hirer: "Hirer"
+    event: "Event"
+    due_back: "Due back"
+    issued: "Issued"
+    returned: "Returned"
+    remarks: "Remarks"
+    place_and_date: "Place and date"
+    handed_over_by: "Handed over by"
+    received_by: "Received by"
+    returned_by: "Returned by"
+    handover_statement: "By signing, the hirer confirms having received the equipment listed, checked and in working order. The hirer answers for it from handover to return and brings it back no later than the day it is due."
+    return_statement: "By signing, the owner confirms having received the returned equipment. Anything missing or damaged is written in the remarks."
+    none: "The handover sheet and the return sheet can be printed once the rental is confirmed."

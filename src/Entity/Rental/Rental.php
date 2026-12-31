@@ -7,6 +7,7 @@ use App\Entity\Invoice\Enumerators\States as InvoiceStates;
 use App\Entity\Invoice\Invoice;
 use App\Entity\Organization\Organization;
 use App\Entity\Organization\Partner;
+use App\Entity\Rental\Enumerators\Documents;
 use App\Entity\Rental\Enumerators\States;
 use App\Entity\User\User;
 use App\Formatting\SlovenianFormat;
@@ -19,6 +20,7 @@ use Doctrine\ORM\Mapping as ORM;
  * confirmed, in the end returned and invoiced.
  */
 #[ORM\Entity(repositoryClass: \App\Repository\Rental\RentalRepository::class)]
+#[ORM\UniqueConstraint(name: "rental_number", columns: ["organization_id", "number"])]
 class Rental extends AggregateBase
 {
 	#[ORM\ManyToOne(targetEntity: \App\Entity\Organization\Organization::class)]
@@ -28,6 +30,10 @@ class Rental extends AggregateBase
 	#[ORM\ManyToOne(targetEntity: \App\Entity\Organization\Partner::class)]
 	#[ORM\JoinColumn(nullable: false)]
 	private $client;
+
+	/** Year and running number within the organization, the one its quote, reverz and return sheet carry. */
+	#[ORM\Column(type: "string", length: 20)]
+	private $number;
 
 	#[ORM\Column(type: "string", length: 255, nullable: true)]
 	private $title;
@@ -69,6 +75,7 @@ class Rental extends AggregateBase
 			throw new \InvalidArgumentException("A rental belongs to an organization.");
 		$this->organization = $c->organization;
 		$this->lines = new ArrayCollection();
+		$this->number = null;
 		$this->state = States::quote;
 		$this->returnedOn = null;
 		$this->dateCancelled = null;
@@ -82,6 +89,20 @@ class Rental extends AggregateBase
 			throw new \LogicException("Only a quote or a confirmed rental that is not invoiced can be changed.");
 		parent::updateBase($user);
 		$this->apply($c);
+
+		return $this;
+	}
+
+	/**
+	 * Gives the rental the number it keeps. Done once, when it is first stored.
+	 */
+	public function assignNumber(string $number): Rental
+	{
+		if ($this->number !== null)
+			throw new \LogicException("The rental already has the number $this->number.");
+		if (trim($number) === '')
+			throw new \InvalidArgumentException("A rental number cannot be empty.");
+		$this->number = $number;
 
 		return $this;
 	}
@@ -220,6 +241,11 @@ class Rental extends AggregateBase
 		return $this->client;
 	}
 
+	public function getNumber(): ?string
+	{
+		return $this->number;
+	}
+
 	public function getTitle(): ?string
 	{
 		return $this->title;
@@ -302,6 +328,30 @@ class Rental extends AggregateBase
 	public function getLines(): Collection
 	{
 		return $this->lines;
+	}
+
+	/**
+	 * The lines the client takes away and brings back: those on the reverz and on the return sheet.
+	 *
+	 * @return RentalLine[]
+	 */
+	public function getHandoverLines(): array
+	{
+		return array_values($this->lines->filter(fn (RentalLine $line) => $line->isHandedOver())->toArray());
+	}
+
+	/**
+	 * Whether the rental can be printed as that paper: a quote for as long as
+	 * it is not called off, the reverz and the return sheet once it is
+	 * confirmed and has something to hand over.
+	 */
+	public function canPrint(string $document): bool
+	{
+		return match ($document) {
+			Documents::quote => $this->state != States::cancelled && count($this->lines) > 0,
+			Documents::handover, Documents::return => in_array($this->state, [States::confirmed, States::returned], true) && count($this->getHandoverLines()) > 0,
+			default => false,
+		};
 	}
 
 	/**

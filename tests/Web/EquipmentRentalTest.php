@@ -238,6 +238,9 @@ class EquipmentRentalTest extends WebTestCase
         $rental = $this->reload(Rental::class, $rentalId);
         $this->assertSame(States::quote, $rental->getState());
         $this->assertSame(3, $rental->getDays());
+        // Numbered within the organization and the year it was written in.
+        $year = (new \DateTime())->format('Y');
+        $this->assertSame($year.'-0001', $rental->getNumber());
         // 2 x (80 + 2 x 16) + 100 x 0,50 + 4 x (15 + 2 x 3)
         $this->assertSame(358.0, $rental->getTotal());
         $this->assertSame(56.0, $rental->getCrossRent()[0]['cost']);
@@ -249,6 +252,17 @@ class EquipmentRentalTest extends WebTestCase
         $this->assertSelectorNotExists('[data-rental-shortages]');
         $token = (string) $crawler->filter('input[name="token"]')->first()->attr('value');
 
+        // A quote prints as a quote; nothing has been handed over yet, so there is no reverz to sign.
+        $this->assertSame($year.'-0001', $crawler->filter('[data-rental-number]')->text());
+        $this->assertSame(['quote'], $crawler->filter('[data-rental-document]')->extract(['data-rental-document']));
+        $this->assertPdf('/dashboard/rental/'.$rentalId.'/document/quote', $year.'-0001.pdf');
+        foreach (['handover', 'return'] as $kind) {
+            $this->client->request('GET', '/dashboard/rental/'.$rentalId.'/document/'.$kind);
+            $this->assertResponseStatusCodeSame(404, $kind);
+        }
+        $this->client->request('GET', '/dashboard/rental/'.$rentalId.'/document/invoice');
+        $this->assertResponseStatusCodeSame(404);
+
         // A quote holds nothing; a confirmed rental does, on its own days only.
         $this->assertSame(2, $this->free($organizationId, $speakerId, '2031-05-08', '2031-05-10'));
         $this->client->request('POST', '/dashboard/rental/'.$rentalId.'/invoice', ['token' => $token]);
@@ -258,6 +272,11 @@ class EquipmentRentalTest extends WebTestCase
         $this->client->request('POST', '/dashboard/rental/'.$rentalId.'/confirm', ['token' => $token]);
         $this->assertResponseRedirects('/dashboard/rental/'.$rentalId);
         $this->assertSame(States::confirmed, $this->reload(Rental::class, $rentalId)->getState());
+        $crawler = $this->client->request('GET', '/dashboard/rental/'.$rentalId);
+        $this->assertSame(['quote', 'handover', 'return'], $crawler->filter('[data-rental-document]')->extract(['data-rental-document']));
+        foreach (['quote', 'handover', 'return'] as $kind) {
+            $this->assertPdf('/dashboard/rental/'.$rentalId.'/document/'.$kind, $year.'-0001.pdf');
+        }
         $this->assertSame(0, $this->free($organizationId, $speakerId, '2031-05-10', '2031-05-12'));
         $this->assertSame(2, $this->free($organizationId, $speakerId, '2031-05-11', '2031-05-12'));
         $this->assertSame(2, $this->free($organizationId, $speakerId, '2031-05-08', '2031-05-10', $rentalId));
@@ -266,6 +285,7 @@ class EquipmentRentalTest extends WebTestCase
         $secondId = $this->submitRental($organizationId, '2031-05-10', '2031-05-10', [
             ['product' => $speakerId, 'name' => '', 'quantity' => '1', 'unit' => '', 'priceFirstDay' => '', 'priceExtraDay' => '', 'discount' => '0'],
         ]);
+        $this->assertSame($year.'-0002', $this->reload(Rental::class, $secondId)->getNumber());
         $crawler = $this->client->request('GET', '/dashboard/rental/'.$secondId);
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('[data-rental-shortages]');
@@ -396,6 +416,7 @@ class EquipmentRentalTest extends WebTestCase
         $rentalCommand->dateTo = new \DateTime('2031-07-02');
         $rentalCommand->lineCommands = [$lineCommand];
         $rental = $owner->createRental($rentalCommand);
+        $rental->assignNumber('2031-0001');
         $rental->confirm($owner);
 
         $this->em->persist($product);
@@ -413,6 +434,9 @@ class EquipmentRentalTest extends WebTestCase
             '/dashboard/rental/priceList/'.$productId.'/edit',
             '/dashboard/rental/'.$rentalId,
             '/dashboard/rental/'.$rentalId.'/edit',
+            '/dashboard/rental/'.$rentalId.'/document/quote',
+            '/dashboard/rental/'.$rentalId.'/document/handover',
+            '/dashboard/rental/'.$rentalId.'/document/return',
         ] as $url) {
             $this->client->request('GET', $url);
             $this->assertResponseStatusCodeSame(403, $url);
@@ -464,7 +488,7 @@ class EquipmentRentalTest extends WebTestCase
 
     public function testAnonymousVisitorsAreSentToTheLogin(): void
     {
-        foreach (['/dashboard/equipment', '/dashboard/equipment/import', '/dashboard/rental', '/dashboard/rental/priceList', '/dashboard/rental/availability'] as $url) {
+        foreach (['/dashboard/equipment', '/dashboard/equipment/import', '/dashboard/rental', '/dashboard/rental/priceList', '/dashboard/rental/availability', '/dashboard/rental/00000000-0000-0000-0000-000000000000/document/quote'] as $url) {
             $this->client->request('GET', $url);
             $this->assertResponseRedirects(null, null, $url);
         }
@@ -564,6 +588,16 @@ class EquipmentRentalTest extends WebTestCase
         }
 
         return $m[1];
+    }
+
+    private function assertPdf(string $url, string $fileNameEnd): void
+    {
+        $this->client->request('GET', $url);
+        $response = $this->client->getResponse();
+        $this->assertSame(200, $response->getStatusCode(), $url);
+        $this->assertSame('application/pdf', $response->headers->get('Content-Type'), $url);
+        $this->assertStringStartsWith('%PDF', (string) $response->getContent(), $url);
+        $this->assertMatchesRegularExpression('/^inline; filename="?[a-z-]+-'.preg_quote($fileNameEnd, '/').'"?$/', (string) $response->headers->get('Content-Disposition'), $url);
     }
 
     private function free(string $organizationId, string $productId, string $from, string $to, ?string $except = null): ?int

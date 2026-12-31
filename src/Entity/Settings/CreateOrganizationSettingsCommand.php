@@ -35,6 +35,8 @@ class CreateOrganizationSettingsCommand
     public $BankFeeCredit;
     public $flatRateFromYear;
     public $insuredFromActivity = true;
+    /** Names of the modules that are switched on; null leaves them as they are. */
+    public $enabledModules;
     
     public function __get($name) {
     	return $this->$name;

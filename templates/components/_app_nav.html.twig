@@ -16,17 +16,28 @@
     <a class="app-nav-link app-nav-sub{% if current_route starts with 'invoice_' %} active{% endif %}" href="{{ path('invoice_index') }}">
         {{ 'menu.outgoing'|trans }}
     </a>
-    <a class="app-nav-link app-nav-sub{% if current_route starts with 'incomingInvoice_' %} active{% endif %}" href="{{ path('incomingInvoice_index') }}">
-        {{ 'menu.incoming'|trans }}
-    </a>
+    {# A module an organization switched off stays in the menu while the page shown belongs to it, so nobody is left without a way around. #}
+    {% if module_enabled('incomingInvoices') or current_route starts with 'incomingInvoice_' %}
+        <a class="app-nav-link app-nav-sub{% if current_route starts with 'incomingInvoice_' %} active{% endif %}" href="{{ path('incomingInvoice_index') }}">
+            {{ 'menu.incoming'|trans }}
+        </a>
+    {% endif %}
 
-    <div class="app-nav-section">{{ 'menu.expenses'|trans }}</div>
-    <a class="app-nav-link app-nav-sub{% if current_route starts with 'travelExpense_' %} active{% endif %}" href="{{ path('travelExpense_index') }}">
-        {{ 'menu.travelExpenses'|trans }}
-    </a>
-    <a class="app-nav-link app-nav-sub{% if current_route starts with 'lunchExpense_' %} active{% endif %}" href="{{ path('lunchExpense_index') }}">
-        {{ 'menu.lunchExpenses'|trans }}
-    </a>
+    {% set show_travel = module_enabled('travelExpenses') or current_route starts with 'travelExpense_' %}
+    {% set show_lunch = module_enabled('lunchExpenses') or current_route starts with 'lunchExpense_' %}
+    {% if show_travel or show_lunch %}
+        <div class="app-nav-section">{{ 'menu.expenses'|trans }}</div>
+    {% endif %}
+    {% if show_travel %}
+        <a class="app-nav-link app-nav-sub{% if current_route starts with 'travelExpense_' %} active{% endif %}" href="{{ path('travelExpense_index') }}">
+            {{ 'menu.travelExpenses'|trans }}
+        </a>
+    {% endif %}
+    {% if show_lunch %}
+        <a class="app-nav-link app-nav-sub{% if current_route starts with 'lunchExpense_' %} active{% endif %}" href="{{ path('lunchExpense_index') }}">
+            {{ 'menu.lunchExpenses'|trans }}
+        </a>
+    {% endif %}
 
     <a class="app-nav-link{% if current_route starts with 'transaction_' %} active{% endif %}" href="{{ path('transaction_index') }}">
         <i class="fa fa-exchange-alt" aria-hidden="true"></i> {{ 'menu.transactions'|trans }}
@@ -49,16 +60,18 @@
         {{ 'menu.statistics'|trans }}
     </a>
 
-    <div class="app-nav-section">{{ 'menu.equipment'|trans }}</div>
-    <a class="app-nav-link app-nav-sub{% if current_route starts with 'equipment_' %} active{% endif %}" href="{{ path('equipment_index') }}">
-        {{ 'menu.equipmentRegister'|trans }}
-    </a>
-    <a class="app-nav-link app-nav-sub{% if current_route starts with 'rentalProduct_' %} active{% endif %}" href="{{ path('rentalProduct_index') }}">
-        {{ 'menu.rentalPriceList'|trans }}
-    </a>
-    <a class="app-nav-link app-nav-sub{% if current_route starts with 'rental_' %} active{% endif %}" href="{{ path('rental_index') }}">
-        {{ 'menu.rentals'|trans }}
-    </a>
+    {% if module_enabled('equipment') or current_route starts with 'equipment_' or current_route starts with 'rentalProduct_' or current_route starts with 'rental_' %}
+        <div class="app-nav-section">{{ 'menu.equipment'|trans }}</div>
+        <a class="app-nav-link app-nav-sub{% if current_route starts with 'equipment_' %} active{% endif %}" href="{{ path('equipment_index') }}">
+            {{ 'menu.equipmentRegister'|trans }}
+        </a>
+        <a class="app-nav-link app-nav-sub{% if current_route starts with 'rentalProduct_' %} active{% endif %}" href="{{ path('rentalProduct_index') }}">
+            {{ 'menu.rentalPriceList'|trans }}
+        </a>
+        <a class="app-nav-link app-nav-sub{% if current_route starts with 'rental_' %} active{% endif %}" href="{{ path('rental_index') }}">
+            {{ 'menu.rentals'|trans }}
+        </a>
+    {% endif %}
 
     <a class="app-nav-link{% if current_route starts with 'partner_' %} active{% endif %}" href="{{ path('partner_index') }}">
         <i class="fa fa-address-book" aria-hidden="true"></i> {{ 'menu.clients'|trans }}

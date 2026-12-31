@@ -9,9 +9,12 @@ use App\Repository\Rental\RentalRepository;
 use App\Security\OrganizationMemberVoter;
 use App\Security\OrganizationScope;
 use App\Service\Rental\RentalAvailability;
+use App\Service\Rental\RentalDocumentBuilder;
+use App\Service\Rental\RentalPdfWriter;
 use Doctrine\Persistence\ManagerRegistry;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,6 +53,23 @@ class RentalQueryController extends AbstractController
 			'shortages' => $rental->isEditable() ? $availability->shortages($rental) : [],
 			'today' => new \DateTime('today'),
 		]);
+	}
+
+	/**
+	 * The rental as a PDF to print or send: its quote, its reverz or its return sheet.
+	 */
+	#[Route(path: "/dashboard/rental/{id<".self::UUID.">}/document/{kind<quote|handover|return>}", methods: ["GET"], name: "rental_document")]
+	public function document(Rental $rental, string $kind, RentalDocumentBuilder $builder, RentalPdfWriter $writer): Response
+	{
+		$this->denyAccessUnlessGranted(OrganizationMemberVoter::MEMBER, $rental);
+		if (!$rental->canPrint($kind))
+			throw $this->createNotFoundException();
+
+		$document = $builder->build($rental, $kind);
+		$response = new Response($writer->write($document), 200, ['Content-Type' => 'application/pdf']);
+		$response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_INLINE, $document->fileName));
+
+		return $response;
 	}
 
 	/**

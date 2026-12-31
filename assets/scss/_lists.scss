@@ -260,6 +260,12 @@ tr.is-dragging > * {
 
 // Equipment register: the name column takes the room that is left; serial and
 // inventory numbers sit under the name.
+// The rental's number sits under its title, as the inventory numbers do under a piece of equipment.
+.rental-number {
+    color: var(--bs-secondary-color);
+    font-size: 0.8125rem;
+}
+
 #equipmentTable {
     .col-equipment {
         min-width: 12rem;

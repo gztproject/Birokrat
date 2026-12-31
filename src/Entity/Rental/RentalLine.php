@@ -156,6 +156,20 @@ class RentalLine extends AggregateBase
 		return (float) $this->quantity;
 	}
 
+	/**
+	 * Whether the client takes this away and brings it back. Everything is,
+	 * except a price-list item that is neither charged per day nor counted:
+	 * transport, work and the like. A line written by hand is taken as
+	 * equipment, so that nothing handed over is left off the reverz.
+	 */
+	public function isHandedOver(): bool
+	{
+		if ($this->product === null || $this->isPerDay())
+			return true;
+
+		return $this->product->getQuantity() !== null;
+	}
+
 	public function getPriceFirstDay(): float
 	{
 		return (float) $this->priceFirstDay;

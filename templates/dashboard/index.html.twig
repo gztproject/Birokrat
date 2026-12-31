@@ -7,7 +7,7 @@
         title: 'menu.home'|trans,
         extra_actions: '
             <a href="' ~ path('invoice_new') ~ '" class="btn btn-sm btn-success"><i class="fa fa-plus" aria-hidden="true"></i> ' ~ ('action.create_invoice'|trans) ~ '</a>
-            <a href="' ~ path('travelExpense_new') ~ '" class="btn btn-sm btn-outline-success"><i class="fa fa-plus" aria-hidden="true"></i> ' ~ ('action.create_travelExpense'|trans) ~ '</a>
+            ' ~ (module_enabled('travelExpenses') ? '<a href="' ~ path('travelExpense_new') ~ '" class="btn btn-sm btn-outline-success"><i class="fa fa-plus" aria-hidden="true"></i> ' ~ ('action.create_travelExpense'|trans) ~ '</a>' : '') ~ '
             <a href="' ~ path('transaction_new') ~ '" class="btn btn-sm btn-outline-success"><i class="fa fa-plus" aria-hidden="true"></i> ' ~ ('action.create_expense'|trans) ~ '</a>
         '
     }) }}
@@ -56,11 +56,13 @@
                         <div class="kpi-value">{{ overdue.total | money }}</div>
                         <div class="kpi-meta">{{ overdue.count }} {{ 'dashboard.kpi.open'|trans }}</div>
                     </a>
-                    <a class="kpi-card" href="{{ path('incomingInvoice_index') }}">
-                        <div class="kpi-label">{{ 'dashboard.kpi.unpaidBills'|trans }}</div>
-                        <div class="kpi-value">{{ unpaidBills.total | money }}</div>
-                        <div class="kpi-meta">{{ unpaidBills.count }} {{ 'dashboard.kpi.open'|trans }}</div>
-                    </a>
+                    {% if module_enabled('incomingInvoices') %}
+                        <a class="kpi-card" href="{{ path('incomingInvoice_index') }}">
+                            <div class="kpi-label">{{ 'dashboard.kpi.unpaidBills'|trans }}</div>
+                            <div class="kpi-value">{{ unpaidBills.total | money }}</div>
+                            <div class="kpi-meta">{{ unpaidBills.count }} {{ 'dashboard.kpi.open'|trans }}</div>
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </section>
@@ -79,6 +81,7 @@
             </div>
         </section>
 
+        {% if module_enabled('incomingInvoices') %}
         <section class="dashboard-widget"
                  data-dashboard-layout-target="widget"
                  data-widget-id="incoming"
@@ -92,7 +95,9 @@
                 {{ include('dashboard/incomingInvoice/_table.html.twig', {invoices: incomingInvoices}, with_context = false) }}
             </div>
         </section>
+        {% endif %}
 
+        {% if module_enabled('travelExpenses') %}
         <section class="dashboard-widget"
                  data-dashboard-layout-target="widget"
                  data-widget-id="travel"
@@ -106,6 +111,7 @@
                 {{ include('dashboard/travelExpense/_table.html.twig', {travelExpenses: travelExpenses}, with_context = false) }}
             </div>
         </section>
+        {% endif %}
 
         <section class="dashboard-widget"
                  data-dashboard-layout-target="widget"

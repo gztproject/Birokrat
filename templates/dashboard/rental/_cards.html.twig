@@ -5,7 +5,7 @@
                 <a class="doc-number" href="{{ path('rental_show', {'id': rental.id}) }}">{{ rental.title ?: ('label.rental'|trans) }}</a>
                 {{ include('dashboard/rental/_state.html.twig', { rental: rental }, with_context = false) }}
             </div>
-            <div class="list-card-sub">{{ rental.client.shortName ?: rental.client.name }}</div>
+            <div class="list-card-sub">{% if rental.number %}{{ rental.number }} · {% endif %}{{ rental.client.shortName ?: rental.client.name }}</div>
             <div class="list-card-meta">{{ rental.dateFromString }}{% if rental.days > 1 %} – {{ rental.dateToString }}{% endif %} · {{ 'rental.days'|trans({'%count%': rental.days}) }}</div>
         </div>
         <div class="list-card-amount">{{ rental.total | money }}</div>

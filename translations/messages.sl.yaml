@@ -535,6 +535,17 @@ rentalProduct:
     warning:
       no_price: "ni najemnine za prvi dan; vrstica ni uvožena"
 
+module:
+  heading: "Moduli"
+  help: "Izklopljen modul se skrije iz menija in z domače strani. Vneseni podatki ostanejo in so spet tu, ko modul vklopite."
+  incomingInvoices: "Prejeti računi"
+  incomingInvoices_help: "Evidenca prejetih računov in njihovih plačil."
+  travelExpenses: "Potni stroški"
+  travelExpenses_help: "Potni nalogi s kilometrino in dnevnicami."
+  lunchExpenses: "Prehrana"
+  lunchExpenses_help: "Povračila stroškov prehrane."
+  equipment: "Oprema in izposoja"
+  equipment_help: "Inventar opreme, cenik izposoje in izposoje s ponudbo, reverzom in računom."
 rental:
   state:
     quote: "Ponudba"
@@ -569,3 +580,25 @@ rental:
   shortage:
     title: "Na te dni ni dovolj opreme:"
     line: "%name%: potrebno %needed%, prosto %free%"
+  document:
+    quote: "Ponudba"
+    handover: "Reverz"
+    return: "Vračilo opreme"
+    file:
+      quote: "ponudba"
+      handover: "reverz"
+      return: "vracilo-opreme"
+    item: "Naziv"
+    hirer: "Najemnik"
+    event: "Dogodek"
+    due_back: "Rok vračila"
+    issued: "Izdano"
+    returned: "Vrnjeno"
+    remarks: "Opombe"
+    place_and_date: "Kraj in datum"
+    handed_over_by: "Predal"
+    received_by: "Prevzel"
+    returned_by: "Vrnil"
+    handover_statement: "Najemnik s podpisom potrjuje, da je navedeno opremo prevzel pregledano in delujočo. Za opremo odgovarja od prevzema do vračila in jo vrne najpozneje na dan roka vračila."
+    return_statement: "Najemodajalec s podpisom potrjuje prevzem vrnjene opreme. Kar manjka ali je poškodovano, je vpisano v opombah."
+    none: "Reverz in vračilo opreme se natisneta, ko je izposoja potrjena."

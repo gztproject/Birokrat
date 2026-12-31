@@ -32,6 +32,27 @@
                     </button>
                 </form>
             {% endif %}
+            {% set documents = ['quote', 'handover', 'return']|filter(kind => rental.canPrint(kind)) %}
+            {% if documents|length %}
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-print" aria-hidden="true"></i> {{ 'action.print'|trans }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% for kind in documents %}
+                            <li>
+                                <a class="dropdown-item" href="{{ path('rental_document', {id: rental.id, kind: kind}) }}" target="_blank" rel="noopener" data-rental-document="{{ kind }}">
+                                    {{ ('rental.document.' ~ kind)|trans }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                        {% if rental.state == 10 %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><span class="dropdown-item-text small text-secondary">{{ 'rental.document.none'|trans }}</span></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            {% endif %}
             {% if rental.state == 30 %}
                 <form action="{{ path('rental_reopen', {id: rental.id}) }}" method="post">
                     <input type="hidden" name="token" value="{{ token }}">
@@ -79,6 +100,10 @@
                     <div class="card-header"><strong>{{ 'label.rental'|trans }}</strong></div>
                     <div class="card-body">
                         <dl class="row mb-0">
+                            {% if rental.number %}
+                                <dt class="col-sm-4">{{ 'label.number'|trans }}</dt>
+                                <dd class="col-sm-8" data-rental-number>{{ rental.number }}</dd>
+                            {% endif %}
                             <dt class="col-sm-4">{{ 'label.client'|trans }}</dt>
                             <dd class="col-sm-8"><a href="{{ path('partner_show', {id: rental.client.id}) }}">{{ rental.client.name }}</a></dd>
                             <dt class="col-sm-4">{{ 'label.organization'|trans }}</dt>

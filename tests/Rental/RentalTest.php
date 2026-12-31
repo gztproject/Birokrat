@@ -9,6 +9,7 @@ use App\Entity\Organization\Partner;
 use App\Entity\Rental\CreateRentalCommand;
 use App\Entity\Rental\CreateRentalLineCommand;
 use App\Entity\Rental\CreateRentalProductCommand;
+use App\Entity\Rental\Enumerators\Documents;
 use App\Entity\Rental\Enumerators\States;
 use App\Entity\Rental\Rental;
 use App\Entity\Rental\RentalProduct;
@@ -294,6 +295,74 @@ class RentalTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $rental->attachInvoice($invoice, $this->user);
+    }
+
+    public function testARentalKeepsTheNumberItWasGiven(): void
+    {
+        $rental = $this->rental('2026-05-08', '2026-05-08', [$this->line(['name' => 'Lamp', 'priceFirstDay' => 10])]);
+        $this->assertNull($rental->getNumber());
+
+        $rental->assignNumber('2026-0007');
+        $this->assertSame('2026-0007', $rental->getNumber());
+
+        try {
+            $rental->assignNumber('2026-0008');
+            $this->fail('A numbered rental was numbered again.');
+        } catch (\LogicException) {
+            $this->assertSame('2026-0007', $rental->getNumber());
+        }
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->rental('2026-05-08', '2026-05-08', [$this->line(['name' => 'Lamp', 'priceFirstDay' => 10])])->assignNumber(' ');
+    }
+
+    public function testOnlyWhatIsTakenAwayIsHandedOver(): void
+    {
+        $speaker = $this->product(['name' => 'Speaker', 'quantity' => 2, 'priceFirstDay' => 80]);
+        $hired = $this->product(['name' => 'Truss', 'supplier' => $this->supplier(), 'priceFirstDay' => 15]);
+        $transport = $this->product(['name' => 'Transport', 'unit' => 'km', 'perDay' => false, 'priceFirstDay' => 0.5]);
+        $stage = $this->product(['name' => 'Stage, flat fee', 'quantity' => 1, 'perDay' => false, 'priceFirstDay' => 200]);
+
+        $rental = $this->rental('2026-05-08', '2026-05-10', [
+            $this->line(['product' => $speaker, 'quantity' => 2]),
+            $this->line(['product' => $transport, 'quantity' => 100]),
+            $this->line(['product' => $hired, 'quantity' => 4]),
+            $this->line(['product' => $stage]),
+            // Written by hand and with one price only: it could be a thing, so it is listed.
+            $this->line(['name' => 'Fog machine', 'priceFirstDay' => 20]),
+        ]);
+
+        $this->assertSame(
+            ['Speaker', 'Truss', 'Stage, flat fee', 'Fog machine'],
+            array_map(fn ($line) => $line->getName(), $rental->getHandoverLines()),
+        );
+        $this->assertFalse($rental->getLines()->get(1)->isHandedOver());
+    }
+
+    public function testWhatCanBePrintedFollowsTheState(): void
+    {
+        $speaker = $this->product(['name' => 'Speaker', 'priceFirstDay' => 80]);
+        $rental = $this->rental('2026-05-08', '2026-05-08', [$this->line(['product' => $speaker])]);
+
+        $printable = fn () => array_values(array_filter(Documents::all, fn (string $kind) => $rental->canPrint($kind)));
+
+        // Nothing has left the house on a quote, so there is nothing to sign for.
+        $this->assertSame([Documents::quote], $printable());
+        $rental->confirm($this->user);
+        $this->assertSame(Documents::all, $printable());
+        $rental->markReturned(new \DateTime('2026-05-09'), $this->user);
+        $this->assertSame(Documents::all, $printable());
+        $this->assertFalse($rental->canPrint('invoice'));
+
+        $calledOff = $this->rental('2026-05-08', '2026-05-08', [$this->line(['product' => $speaker])]);
+        $calledOff->cancel($this->user);
+        $this->assertFalse($calledOff->canPrint(Documents::quote));
+
+        // Work and transport alone are not handed over.
+        $transport = $this->product(['name' => 'Transport', 'unit' => 'km', 'perDay' => false, 'priceFirstDay' => 0.5]);
+        $service = $this->rental('2026-05-08', '2026-05-08', [$this->line(['product' => $transport, 'quantity' => 30])]);
+        $service->confirm($this->user);
+        $this->assertSame([Documents::quote], array_values(array_filter(Documents::all, fn (string $kind) => $service->canPrint($kind))));
     }
 
     private function supplier(): Partner
